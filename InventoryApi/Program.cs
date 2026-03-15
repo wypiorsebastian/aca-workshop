@@ -1,0 +1,98 @@
+using InventoryApi.Models;
+using InventoryApi.Repositories;
+using InventoryApi.Services;
+
+var builder = WebApplication.CreateBuilder(args);
+
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+builder.Services.AddHealthChecks();
+builder.Services.AddSingleton<IInventoryRepository, InMemoryInventoryRepository>();
+
+builder.Services.AddHttpClient<ProductsApiClient>(client =>
+{
+    client.BaseAddress = new Uri(builder.Configuration["ProductsApi:BaseUrl"] ?? "http://localhost:5001");
+});
+
+builder.Services.AddCors(options =>
+{
+    options.AddDefaultPolicy(policy =>
+    {
+        policy.AllowAnyOrigin()
+              .AllowAnyMethod()
+              .AllowAnyHeader();
+    });
+});
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
+{
+    app.MapOpenApi();
+}
+
+app.UseCors();
+app.UseHttpsRedirection();
+
+app.MapHealthChecks("/health");
+
+var inventory = app.MapGroup("/inventory");
+
+inventory.MapGet("/", (IInventoryRepository repo) => repo.GetAll())
+    .WithName("GetAllInventory");
+
+inventory.MapGet("/{id:int}", (int id, IInventoryRepository repo) =>
+    repo.GetById(id) is InventoryItem item
+        ? Results.Ok(item)
+        : Results.NotFound())
+    .WithName("GetInventoryById");
+
+inventory.MapGet("/product/{productId:int}", (int productId, IInventoryRepository repo) =>
+    repo.GetByProductId(productId))
+    .WithName("GetInventoryByProductId");
+
+inventory.MapPost("/", (InventoryItem item, IInventoryRepository repo) =>
+{
+    var created = repo.Add(item);
+    return Results.Created($"/inventory/{created.Id}", created);
+}).WithName("CreateInventoryItem");
+
+inventory.MapPut("/{id:int}", (int id, InventoryItem item, IInventoryRepository repo) =>
+{
+    item.Id = id;
+    return repo.Update(item) is InventoryItem updated
+        ? Results.Ok(updated)
+        : Results.NotFound();
+}).WithName("UpdateInventoryItem");
+
+inventory.MapDelete("/{id:int}", (int id, IInventoryRepository repo) =>
+    repo.Delete(id)
+        ? Results.NoContent()
+        : Results.NotFound())
+    .WithName("DeleteInventoryItem");
+
+// Endpoint to sync inventory with products from ProductsApi
+inventory.MapPost("/sync", async (ProductsApiClient productsClient, IInventoryRepository repo) =>
+{
+    var products = await productsClient.GetProductsAsync();
+    var existingProductIds = repo.GetAll().Select(i => i.ProductId).Distinct().ToHashSet();
+
+    var newItems = new List<InventoryItem>();
+    foreach (var product in products.Where(p => !existingProductIds.Contains(p.Id)))
+    {
+        var item = repo.Add(new InventoryItem
+        {
+            ProductId = product.Id,
+            ProductName = product.Name,
+            Quantity = product.Stock,
+            Warehouse = "Warehouse-A"
+        });
+        newItems.Add(item);
+    }
+
+    return Results.Ok(new { SyncedItems = newItems.Count, Items = newItems });
+}).WithName("SyncInventoryWithProducts");
+
+app.Run();

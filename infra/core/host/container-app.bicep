@@ -1,0 +1,152 @@
+@description('The name of the container app')
+param name string
+
+@description('The location for the container app')
+param location string = resourceGroup().location
+
+@description('Tags to apply to the resource')
+param tags object = {}
+
+@description('The name of the Container Apps environment')
+param containerAppsEnvironmentName string
+
+@description('The name of the container registry')
+param containerRegistryName string
+
+@description('The resource ID of the user-assigned managed identity')
+param userAssignedIdentityId string
+
+@description('The container image name (including tag)')
+param imageName string
+
+@description('The target port for the container')
+param targetPort int = 80
+
+@description('Whether ingress is external')
+param externalIngress bool = false
+
+@description('Environment variables for the container')
+param env array = []
+
+@description('Minimum number of replicas')
+param minReplicas int = 0
+
+@description('Maximum number of replicas')
+param maxReplicas int = 10
+
+@description('CPU cores allocated to the container')
+param cpu string = '0.25'
+
+@description('Memory allocated to the container')
+param memory string = '0.5Gi'
+
+@description('The path for health probes')
+param healthProbePath string = '/health'
+
+@description('Use placeholder image for initial deployment (before real images are pushed)')
+param usePlaceholderImage bool = false
+
+// Placeholder image from Microsoft for initial deployment
+var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
+var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
+var containerImage = usePlaceholderImage ? placeholderImage : actualImage
+
+resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' existing = {
+  name: containerAppsEnvironmentName
+}
+
+resource containerRegistry 'Microsoft.ContainerRegistry/registries@2023-07-01' existing = {
+  name: containerRegistryName
+}
+
+resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
+  name: name
+  location: location
+  tags: tags
+  identity: {
+    type: 'UserAssigned'
+    userAssignedIdentities: {
+      '${userAssignedIdentityId}': {}
+    }
+  }
+  properties: {
+    managedEnvironmentId: containerAppsEnvironment.id
+    configuration: {
+      activeRevisionsMode: 'Single'
+      ingress: {
+        external: externalIngress
+        targetPort: targetPort
+        transport: 'http'
+        allowInsecure: false
+      }
+      registries: [
+        {
+          server: containerRegistry.properties.loginServer
+          identity: userAssignedIdentityId
+        }
+      ]
+    }
+    template: {
+      containers: [
+        {
+          name: name
+          image: containerImage
+          resources: {
+            cpu: json(cpu)
+            memory: memory
+          }
+          env: env
+          probes: [
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: healthProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: 10
+              periodSeconds: 30
+            }
+            {
+              type: 'Readiness'
+              httpGet: {
+                path: healthProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: 5
+              periodSeconds: 10
+            }
+          ]
+        }
+      ]
+      scale: {
+        minReplicas: minReplicas
+        maxReplicas: maxReplicas
+        rules: [
+          {
+            name: 'http-scaling'
+            http: {
+              metadata: {
+                concurrentRequests: '100'
+              }
+            }
+          }
+        ]
+      }
+    }
+  }
+}
+
+@description('The resource ID of the container app')
+output id string = containerApp.id
+
+@description('The name of the container app')
+output name string = containerApp.name
+
+@description('The FQDN of the container app')
+output fqdn string = containerApp.properties.configuration.ingress.fqdn
+
+@description('The internal URL of the container app')
+output internalUrl string = 'http://${name}'
+
+@description('The external URL of the container app')
+output externalUrl string = 'https://${containerApp.properties.configuration.ingress.fqdn}'

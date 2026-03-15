@@ -1,0 +1,23 @@
+# .NET
+bin/
+obj/
+*.user
+*.suo
+*.cache
+*.dll
+*.pdb
+*.exe
+
+# IDE
+.idea/
+.vs/
+*.swp
+
+# Claude Code local settings
+.claude/settings.local.json
+
+# Node
+node_modules/
+
+# Build outputs
+dist/

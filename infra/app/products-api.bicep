@@ -1,0 +1,59 @@
+@description('The name suffix for resources')
+param name string
+
+@description('The location for resources')
+param location string = resourceGroup().location
+
+@description('Tags to apply to resources')
+param tags object = {}
+
+@description('The name of the Container Apps environment')
+param containerAppsEnvironmentName string
+
+@description('The name of the container registry')
+param containerRegistryName string
+
+@description('The resource ID of the user-assigned managed identity')
+param userAssignedIdentityId string
+
+@description('The image tag')
+param imageTag string = 'latest'
+
+@description('Use placeholder image for initial deployment')
+param usePlaceholderImage bool = false
+
+module productsApi '../core/host/container-app.bicep' = {
+  name: 'products-api-app'
+  params: {
+    name: name
+    location: location
+    tags: tags
+    containerAppsEnvironmentName: containerAppsEnvironmentName
+    containerRegistryName: containerRegistryName
+    userAssignedIdentityId: userAssignedIdentityId
+    imageName: 'products-api:${imageTag}'
+    targetPort: 8080
+    externalIngress: false
+    usePlaceholderImage: usePlaceholderImage
+    env: [
+      {
+        name: 'ASPNETCORE_ENVIRONMENT'
+        value: 'Production'
+      }
+    ]
+    minReplicas: 1
+    maxReplicas: 5
+  }
+}
+
+@description('The resource ID of the Products API container app')
+output id string = productsApi.outputs.id
+
+@description('The name of the Products API container app')
+output name string = productsApi.outputs.name
+
+@description('The internal URL of the Products API')
+output internalUrl string = productsApi.outputs.internalUrl
+
+@description('The FQDN of the Products API')
+output fqdn string = productsApi.outputs.fqdn

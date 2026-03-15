@@ -1,0 +1,8 @@
+{
+  "resourceGroup": "rg-",
+  "logAnalyticsWorkspace": "log-",
+  "userAssignedIdentity": "id-",
+  "containerRegistry": "cr",
+  "containerAppsEnvironment": "cae-",
+  "containerApp": "ca-"
+}
