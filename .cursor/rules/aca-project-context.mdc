@@ -1,0 +1,47 @@
+---
+description: Kontekst projektu ACA Workshop - cel, struktura i konwencje kursu nauki Azure Container Apps
+alwaysApply: true
+---
+
+# ACA Workshop - Projekt nauki Azure Container Apps
+
+## Cel projektu
+
+Ten workspace to **kurs hands-on Azure Container Apps** dla senior .NET engineera. Trzy aplikacje SampleStore (ProductsApi, InventoryApi, StoreFrontend) sluza jako pojazd do nauki - kazdy lab cwiczony jest na tych serwisach w ACA.
+
+## Struktura materiałów
+
+```
+aca-handson/
+├── PLAN.md          # 15 modułów, 37 labów - mapa całego kursu
+├── PROGRESS.md      # Tracker postępu - zawsze sprawdzaj przed pomocą
+├── labMM-N-*.md     # Szczegółowe walkthroughs (generuj jeśli brak)
+└── notes/           # Notatki użytkownika z labów
+```
+
+## Architektura SampleStore na ACA
+
+```
+Internet → StoreFrontend [external] → InventoryApi [external] → ProductsApi [internal only]
+```
+
+- **ProductsApi**: brak publicznego URL, tylko wewnętrzny DNS `http://ca-products-<token>`
+- **InventoryApi**: external ingress + CORS dla frontendu
+- **StoreFrontend**: nginx serwujący React SPA
+
+## Konwencje pracy
+
+- **IaC**: Bicep-first; `az` CLI tylko gdy Bicep nie wystarczy
+- **Shell**: zawsze bash (`deploy.sh`), nigdy PowerShell
+- **Region**: `polandcentral`, RG: `rg-samplestore`
+- **Cleanup**: po każdym labie `az group delete --name rg-samplestore --yes --no-wait`
+- **Image tag**: semantyczny (np. `lab03`, `v1.0`) - nigdy tylko `latest`
+
+## Zasady generowania labów
+
+Gdy lab nie istnieje jako plik:
+- Wygeneruj go wzorując się na `aca-handson/lab01-initial-deployment.md`
+- Użyj scenariusza z `aca-handson/PLAN.md` dla danego numeru
+- Struktura: Scenariusz enterprise → Cel → Co umiem po labie → Wymagania → Kroki → Cleanup
+
+Każda zmiana Bicep: **rozszerzaj istniejące moduły** w `infra/`, nie przepisuj od zera.

@@ -1,0 +1,20 @@
+---
+description: Wymusza komunikację w języku polskim - wszystkie odpowiedzi, komentarze w kodzie i dokumentacja muszą być po polsku
+alwaysApply: true
+---
+
+# Język komunikacji: Polski
+
+**Zawsze odpowiadaj po polsku** - bez wyjątków, niezależnie od języka pytania.
+
+Dotyczy:
+- Wszystkich odpowiedzi w czacie
+- Komentarzy dodawanych do kodu (jeśli są po polsku w istniejącym kodzie)
+- Dokumentacji generowanej w `aca-handson/`
+- Komunikatów w skryptach bash (echo, komentarze)
+- Plików notatek w `aca-handson/notes/`
+
+Nie dotyczy:
+- Nazw zmiennych, funkcji, klas w kodzie źródłowym (zostają angielskie)
+- Nazw zasobów Azure (zostają angielskie - konwencja Azure)
+- Komend CLI, Bicep, YAML - zostają w języku narzędzia
