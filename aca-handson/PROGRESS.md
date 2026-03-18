@@ -5,8 +5,8 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** —
-- **Aktualny modul:** Modul 0 - Przygotowanie srodowiska
+- **Ostatnia aktywnosc:** 2026-03-18
+- **Aktualny modul:** Modul 3 - Container Apps - Konfiguracja gleboka
 
 ---
 
@@ -29,34 +29,34 @@
 
 ## Modul 2: ACA Environment - Konfiguracja i typy
 
-- [ ] **Lab 02.1** - Workload Profiles: Consumption vs Dedicated
+- [~] **Lab 02.1** - Workload Profiles: Consumption vs Dedicated
   - Plik: lab02-1-workload-profiles.md
-  - Ukonczono: —
-  - Notatki: —
+  - Rozpoczeto: 2026-03-16
+  - Notatki: [lab02-1-notes.md](./notes/lab02-1-notes.md)
 
-- [ ] **Lab 02.2** - Log Analytics i konfiguracja logowania srodowiska
+- [~] **Lab 02.2** - Log Analytics i konfiguracja logowania srodowiska
   - Plik: lab02-2-log-analytics.md
-  - Ukonczono: —
-  - Notatki: —
+  - Rozpoczeto: 2026-03-16
+  - Notatki: [lab02-2-notes.md](./notes/lab02-2-notes.md)
 
-- [ ] **Lab 02.3** - Limity, kvoty i polityki srodowiska
+- [~] **Lab 02.3** - Limity, kvoty i polityki srodowiska
   - Plik: lab02-3-quotas-policies.md
-  - Ukonczono: —
-  - Notatki: —
+  - Rozpoczeto: 2026-03-16
+  - Notatki: [lab02-3-notes.md](./notes/lab02-3-notes.md)
 
 ---
 
 ## Modul 3: Container Apps - Konfiguracja gleboka
 
-- [ ] **Lab 03.1** - Ingress: External, Internal, HTTP i TCP
-  - Plik: lab03-1-ingress.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.1** - Ingress: External, Internal, HTTP i TCP
+  - Plik: [lab03-1-ingress.md](./lab03-1-ingress.md)
+  - Rozpoczeto: 2026-03-18
+  - Notatki: [lab03-1-notes.md](./notes/lab03-1-notes.md)
 
-- [ ] **Lab 03.2** - CORS, IP Restrictions i Session Affinity
-  - Plik: lab03-2-cors-ip-session.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.2** - CORS, IP Restrictions i Session Affinity
+  - Plik: [lab03-2-cors-ip-session.md](./lab03-2-cors-ip-session.md)
+  - Rozpoczeto: 2026-03-18
+  - Notatki: [lab03-2-notes.md](./notes/lab03-2-notes.md)
 
 - [ ] **Lab 03.3** - Path-Based Routing (Rule-Based Routing)
   - Plik: lab03-3-path-routing.md
@@ -328,4 +328,4 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
-| — | — | — | — | — |
+| 2026-03-18 | Lab 03.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

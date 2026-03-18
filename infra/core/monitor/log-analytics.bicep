@@ -8,7 +8,12 @@ param location string = resourceGroup().location
 param tags object = {}
 
 @description('The retention period in days')
+@minValue(30)
+@maxValue(730)
 param retentionInDays int = 30
+
+@description('Daily ingestion cap in GB. -1 = no limit. Set to protect against cost overruns.')
+param dailyQuotaGb int = -1
 
 resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
   name: name
@@ -19,6 +24,9 @@ resource logAnalytics 'Microsoft.OperationalInsights/workspaces@2022-10-01' = {
       name: 'PerGB2018'
     }
     retentionInDays: retentionInDays
+    workspaceCapping: {
+      dailyQuotaGb: dailyQuotaGb
+    }
   }
 }
 

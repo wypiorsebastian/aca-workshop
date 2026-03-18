@@ -22,9 +22,6 @@ param imageName string
 @description('The target port for the container')
 param targetPort int = 80
 
-@description('Whether ingress is external')
-param externalIngress bool = false
-
 @description('Environment variables for the container')
 param env array = []
 
@@ -45,6 +42,17 @@ param healthProbePath string = '/health'
 
 @description('Use placeholder image for initial deployment (before real images are pushed)')
 param usePlaceholderImage bool = false
+
+@description('Whether ingress is enabled')
+param ingressEnabled bool = true
+@description('Whether ingress is external')
+param ingressExternal bool = true
+@description('The target port for the ingress')
+param ingressTargetPort int = 8080
+@description('The transport for the ingress')
+param ingressTransport string = 'http'
+@description('Whether insecure ingress is allowed')
+param allowInsecure bool = false
 
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
@@ -73,12 +81,12 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
     managedEnvironmentId: containerAppsEnvironment.id
     configuration: {
       activeRevisionsMode: 'Single'
-      ingress: {
-        external: externalIngress
-        targetPort: targetPort
-        transport: 'http'
-        allowInsecure: false
-      }
+      ingress: ingressEnabled ? {
+        external: ingressExternal
+        targetPort: ingressTargetPort
+        transport: ingressTransport
+        allowInsecure: allowInsecure
+      } : null
       registries: [
         {
           server: containerRegistry.properties.loginServer
@@ -143,10 +151,10 @@ output id string = containerApp.id
 output name string = containerApp.name
 
 @description('The FQDN of the container app')
-output fqdn string = containerApp.properties.configuration.ingress.fqdn
+output fqdn string = ingressEnabled ? containerApp.properties.configuration.ingress.fqdn : ''
 
 @description('The internal URL of the container app')
 output internalUrl string = 'http://${name}'
 
 @description('The external URL of the container app')
-output externalUrl string = 'https://${containerApp.properties.configuration.ingress.fqdn}'
+output externalUrl string = ingressEnabled ? 'https://${containerApp.properties.configuration.ingress.fqdn}' : ''

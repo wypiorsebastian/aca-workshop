@@ -103,3 +103,11 @@ aca-handson/
 - Every Bicep change should extend existing modules - never rewrite from scratch
 - All `az` commands should be usable as-is (correct flags, real resource names)
 - Remind the user to run cleanup at the end of each lab session
+
+### Lab Quality Rules – Lessons Learned
+
+> **ZASADA #1 (z Lab 02.3, 2026-03-16):** Przed opisaniem kroku który wykonuje polecenie `az` i oczekuje konkretnego outputu, sprawdź czy wynik nie jest `null`/pusty w domyślnej konfiguracji labu. Jeśli pole jest puste w niektórych konfiguracjach, ZAWSZE dodaj ostrzeżenie na początku kroku wyjaśniające KIEDY pole jest wypełnione a KIEDY jest null, i dlaczego. Przykład: `properties.infrastructureResourceGroup` jest `null` dla środowisk bez VNet – normalne dla Consumption; `ME_*` RG pojawia się tylko dla VNet-injected environments. Nigdy nie każ użytkownikowi wykonywać kroków które zakończą się ciszą bez wyjaśnienia że cisza jest oczekiwana.
+>
+> **ZASADA #2 (z Lab 02.3, 2026-03-16):** Nie mieszaj terminologii w opisach kroków. Jeśli krok testuje "revision-scope change", nazwij go tak od początku w tekście narracyjnym – nie pisz "application-scope" a potem w komentarzu kodu "revision-scope". Sprzeczne etykiety dezorientują czytelnika.
+>
+> **ZASADA #3 (ogólna):** Zmiany przez `az containerapp update` przez CLI są tymczasowe i zostaną nadpisane przez Bicep przy kolejnym wdrożeniu. Zawsze zaznaczaj to w kroku gdy zmiana jest robiona przez CLI a nie przez Bicep.

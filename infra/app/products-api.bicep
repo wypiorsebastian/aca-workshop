@@ -27,13 +27,13 @@ module productsApi '../core/host/container-app.bicep' = {
   params: {
     name: name
     location: location
+    ingressEnabled: false
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId
     imageName: 'products-api:${imageTag}'
     targetPort: 8080
-    externalIngress: false
     usePlaceholderImage: usePlaceholderImage
     env: [
       {
@@ -55,5 +55,5 @@ output name string = productsApi.outputs.name
 @description('The internal URL of the Products API')
 output internalUrl string = productsApi.outputs.internalUrl
 
-@description('The FQDN of the Products API')
-output fqdn string = productsApi.outputs.fqdn
+//@description('The FQDN of the Products API')
+//output fqdn string = productsApi.outputs.fqdn

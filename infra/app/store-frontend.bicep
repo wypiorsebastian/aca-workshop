@@ -30,13 +30,16 @@ module storeFrontend '../core/host/container-app.bicep' = {
   params: {
     name: name
     location: location
+    ingressEnabled: true
+    ingressExternal: true
+    ingressTransport: 'http'
+    allowInsecure: false
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId
     imageName: 'store-frontend:${imageTag}'
     targetPort: 80
-    externalIngress: true
     usePlaceholderImage: usePlaceholderImage
     env: []
     minReplicas: 1

@@ -30,13 +30,17 @@ module inventoryApi '../core/host/container-app.bicep' = {
   params: {
     name: name
     location: location
+    ingressEnabled: true
+    ingressExternal: false
+    ingressTransport: 'http'
+    ingressTargetPort: 8080
+    allowInsecure: false
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId
     imageName: 'inventory-api:${imageTag}'
     targetPort: 8080
-    externalIngress: true
     usePlaceholderImage: usePlaceholderImage
     env: [
       {
