@@ -54,6 +54,26 @@ param ingressTransport string = 'http'
 @description('Whether insecure ingress is allowed')
 param allowInsecure bool = false
 
+@description('Allowed origins for CORS')
+param corsAllowedOrigins array = []
+@description('Allowed methods for CORS')
+param corsAllowedMethods array = []
+@description('Allowed headers for CORS')
+param corsAllowedHeaders array = []
+@description('Exposed headers for CORS')
+param corsExposeHeaders array = []
+@description('Allow credentials for CORS')
+param corsAllowCredentials bool = false
+param corsMaxAge int = 0
+
+param ipSecurityRestrictions array = []
+
+@allowed([
+  'none'
+  'sticky'
+])
+param stickySessionAffinity string = 'none'
+
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
@@ -86,6 +106,18 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
         targetPort: ingressTargetPort
         transport: ingressTransport
         allowInsecure: allowInsecure
+        corsPolicy: empty(corsAllowedOrigins) ? null : {
+          allowedOrigins: corsAllowedOrigins
+          allowedMethods: corsAllowedMethods
+          allowedHeaders: corsAllowedHeaders
+          exposeHeaders: corsExposeHeaders
+          allowCredentials: corsAllowCredentials
+          maxAge: corsMaxAge
+        }
+        ipSecurityRestrictions: ipSecurityRestrictions
+        stickySessions: stickySessionAffinity == 'sticky' ? {
+        affinity: stickySessionAffinity
+  } : null
       } : null
       registries: [
         {

@@ -31,6 +31,7 @@ module storeFrontend '../core/host/container-app.bicep' = {
     name: name
     location: location
     ingressEnabled: true
+    ingressTargetPort: 80
     ingressExternal: true
     ingressTransport: 'http'
     allowInsecure: false

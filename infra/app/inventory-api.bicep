@@ -31,9 +31,33 @@ module inventoryApi '../core/host/container-app.bicep' = {
     name: name
     location: location
     ingressEnabled: true
-    ingressExternal: false
+    ingressExternal: true
     ingressTransport: 'http'
     ingressTargetPort: 8080
+    corsAllowedOrigins: [
+      'https://store.contoso.com'
+    ]
+    corsAllowedMethods: [
+      'GET'
+      'POST'
+      'OPTIONS'
+    ]
+    corsAllowedHeaders: [
+      'content-type'
+      'authorization'
+    ]
+    corsExposeHeaders: []
+    corsAllowCredentials: false
+    corsMaxAge: 3600
+    ipSecurityRestrictions: [
+      {
+        name: 'allow-current-workstation'
+        description: 'Tymczasowy dostep testowy z aktualnej stacji'
+        ipAddressRange: '188.137.47.115'
+        action: 'Allow'
+      }
+    ]
+    stickySessionAffinity: 'sticky'
     allowInsecure: false
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
