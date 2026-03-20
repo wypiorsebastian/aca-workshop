@@ -34,21 +34,21 @@ module inventoryApi '../core/host/container-app.bicep' = {
     ingressExternal: true
     ingressTransport: 'http'
     ingressTargetPort: 8080
-    corsAllowedOrigins: [
-      'https://store.contoso.com'
-    ]
-    corsAllowedMethods: [
-      'GET'
-      'POST'
-      'OPTIONS'
-    ]
-    corsAllowedHeaders: [
-      'content-type'
-      'authorization'
-    ]
-    corsExposeHeaders: []
-    corsAllowCredentials: false
-    corsMaxAge: 3600
+    // corsAllowedOrigins: [
+    //   'https://store.contoso.com'
+    // ]
+    // corsAllowedMethods: [
+    //   'GET'
+    //   'POST'
+    //   'OPTIONS'
+    // ]
+    // corsAllowedHeaders: [
+    //   'content-type'
+    //   'authorization'
+    // ]
+    // corsExposeHeaders: []
+    // corsAllowCredentials: false
+    // corsMaxAge: 3600
     ipSecurityRestrictions: [
       {
         name: 'allow-current-workstation'

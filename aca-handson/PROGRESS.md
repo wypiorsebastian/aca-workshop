@@ -58,10 +58,10 @@
   - Rozpoczeto: 2026-03-18
   - Notatki: [lab03-2-notes.md](./notes/lab03-2-notes.md)
 
-- [ ] **Lab 03.3** - Path-Based Routing (Rule-Based Routing)
-  - Plik: lab03-3-path-routing.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.3** - Path-Based Routing (Rule-Based Routing)
+  - Plik: [lab03-3-path-routing.md](./lab03-3-path-routing.md)
+  - Rozpoczeto: 2026-03-18
+  - Notatki: [lab03-3-notes.md](./notes/lab03-3-notes.md)
 
 - [ ] **Lab 03.4** - Rewizje: Single vs Multiple Mode, Labels i Traffic Splitting
   - Plik: lab03-4-revisions-traffic.md

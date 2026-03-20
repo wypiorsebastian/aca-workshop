@@ -1,0 +1,2 @@
+
+az deployment sub create   --location "polandcentral"   --template-file infra/main.bicep   --parameters environmentName="samplestore" location="polandcentral" imageTag="latest" usePlaceholderImage=false   --name "samplestore-update-$(date +%Y%m%d-%H%M%S)"
