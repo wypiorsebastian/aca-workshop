@@ -5,7 +5,7 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-18
+- **Ostatnia aktywnosc:** 2026-03-23
 - **Aktualny modul:** Modul 3 - Container Apps - Konfiguracja gleboka
 
 ---
@@ -63,10 +63,10 @@
   - Rozpoczeto: 2026-03-18
   - Notatki: [lab03-3-notes.md](./notes/lab03-3-notes.md)
 
-- [ ] **Lab 03.4** - Rewizje: Single vs Multiple Mode, Labels i Traffic Splitting
-  - Plik: lab03-4-revisions-traffic.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.4** - Rewizje: Single vs Multiple Mode, Labels i Traffic Splitting
+  - Plik: [lab03-4-revisions-traffic.md](./lab03-4-revisions-traffic.md)
+  - Rozpoczeto: 2026-03-23
+  - Notatki: [lab03-4-notes.md](./notes/lab03-4-notes.md)
 
 - [ ] **Lab 03.5** - Blue/Green Deployment
   - Plik: lab03-5-blue-green.md
@@ -328,4 +328,5 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-03-23 | Lab 03.4 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-18 | Lab 03.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

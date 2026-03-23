@@ -14,7 +14,7 @@ param logAnalyticsCustomerId string
 @secure()
 param logAnalyticsSharedKey string
 
-resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01' = {
+resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2025-07-01' = {
   name: name
   location: location
   tags: tags
@@ -34,6 +34,7 @@ resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2024-03-01'
     ]
   }
 }
+
 
 @description('The resource ID of the Container Apps environment')
 output id string = containerAppsEnvironment.id

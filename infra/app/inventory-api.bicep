@@ -19,11 +19,24 @@ param userAssignedIdentityId string
 @description('The image tag')
 param imageTag string = 'latest'
 
+@description('Optional image tag override for Inventory API')
+param inventoryApiImageTag string = imageTag
+
 @description('The internal URL of the Products API')
 param productsApiUrl string
 
 @description('Use placeholder image for initial deployment')
 param usePlaceholderImage bool = false
+
+@allowed([
+  'Single'
+  'Multiple'
+])
+param activeRevisionsMode string = 'Single'
+@description('Optional revision suffix for Inventory API')
+param revisionSuffix string = ''
+@description('Optional traffic for Inventory API')
+param traffic array = []
 
 module inventoryApi '../core/host/container-app.bicep' = {
   name: 'inventory-api-app'
@@ -63,9 +76,12 @@ module inventoryApi '../core/host/container-app.bicep' = {
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId
-    imageName: 'inventory-api:${imageTag}'
+    imageName: 'inventory-api:${inventoryApiImageTag}'
     targetPort: 8080
     usePlaceholderImage: usePlaceholderImage
+    activeRevisionsMode: activeRevisionsMode
+    revisionSuffix: revisionSuffix
+    traffic: traffic
     env: [
       {
         name: 'ASPNETCORE_ENVIRONMENT'

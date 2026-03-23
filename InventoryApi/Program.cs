@@ -49,6 +49,22 @@ inventory.MapGet("/{id:int}", (int id, IInventoryRepository repo) =>
         : Results.NotFound())
     .WithName("GetInventoryById");
 
+inventory.MapGet("/search", (string? query, IInventoryRepository repo) =>
+{
+    var items = repo.GetAll();
+
+    if (string.IsNullOrWhiteSpace(query))
+    {
+        return Results.Ok(items);
+    }
+
+    var filtered = items.Where(item =>
+        item.ProductName.Contains(query, StringComparison.OrdinalIgnoreCase) ||
+        item.Warehouse.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+    return Results.Ok(filtered);
+}).WithName("SearchInventory");
+
 inventory.MapGet("/product/{productId:int}", (int productId, IInventoryRepository repo) =>
     repo.GetByProductId(productId))
     .WithName("GetInventoryByProductId");

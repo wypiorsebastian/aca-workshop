@@ -27,7 +27,11 @@ module productsApi '../core/host/container-app.bicep' = {
   params: {
     name: name
     location: location
-    ingressEnabled: false
+    ingressEnabled: true
+    allowInsecure: false
+    ingressExternal: false
+    ingressTargetPort: 8080
+    ingressTransport: 'http'
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName

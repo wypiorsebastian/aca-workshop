@@ -74,6 +74,15 @@ param ipSecurityRestrictions array = []
 ])
 param stickySessionAffinity string = 'none'
 
+@allowed([
+  'Single'
+  'Multiple'
+])
+param activeRevisionsMode string = 'Single'
+
+param revisionSuffix string = ''
+param traffic array = []
+
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
@@ -100,12 +109,13 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
   properties: {
     managedEnvironmentId: containerAppsEnvironment.id
     configuration: {
-      activeRevisionsMode: 'Single'
+      activeRevisionsMode: activeRevisionsMode
       ingress: ingressEnabled ? {
         external: ingressExternal
         targetPort: ingressTargetPort
         transport: ingressTransport
         allowInsecure: allowInsecure
+        traffic: empty(traffic) ? null : traffic
         corsPolicy: empty(corsAllowedOrigins) ? null : {
           allowedOrigins: corsAllowedOrigins
           allowedMethods: corsAllowedMethods
@@ -127,6 +137,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
       ]
     }
     template: {
+      revisionSuffix: revisionSuffix != '' ? revisionSuffix : null
       containers: [
         {
           name: name

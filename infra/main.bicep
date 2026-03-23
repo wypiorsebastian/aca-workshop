@@ -12,6 +12,22 @@ param imageTag string = 'latest'
 @description('Use placeholder image for initial deployment (before real images are pushed to ACR)')
 param usePlaceholderImage bool = false
 
+@description('Optional image tag override for Inventory API')
+param inventoryApiImageTag string = imageTag
+
+@allowed([
+  'Single'
+  'Multiple'
+])
+@description('Revision mode for Inventory API')
+param inventoryApiActiveRevisionsMode string = 'Single'
+
+@description('Optional revision suffix for Inventory API')
+param inventoryApiRevisionSuffix string = ''
+
+@description('Optional traffic split rules for Inventory API ingress')
+param inventoryApiTraffic array = []
+
 // Generate a unique suffix for globally unique resource names
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 
@@ -128,8 +144,12 @@ module inventoryApi 'app/inventory-api.bicep' = {
     containerRegistryName: containerRegistry.outputs.name
     userAssignedIdentityId: userIdentity.outputs.id
     imageTag: imageTag
+    inventoryApiImageTag: inventoryApiImageTag
     productsApiUrl: productsApi.outputs.internalUrl
     usePlaceholderImage: usePlaceholderImage
+    activeRevisionsMode: inventoryApiActiveRevisionsMode
+    revisionSuffix: inventoryApiRevisionSuffix
+    traffic: inventoryApiTraffic
   }
   dependsOn: [
     registryAccess
@@ -154,6 +174,20 @@ module storeFrontend 'app/store-frontend.bicep' = {
     registryAccess
   ]
 }
+
+module acaRouteConfig 'core/host/aca-route-config.bicep' = {
+  name: 'aca-route-config'
+  scope: rg
+  params: {
+    containerAppsEnvironmentName: containerAppsEnvironment.outputs.name
+    httpRouteConfigName: 'main-routing'
+    location: location
+    productsApiAppName: productsApiName
+    inventoryApiAppName: inventoryApiName
+    storeFrontendAppName: storeFrontendName
+  }
+}
+
 
 // Outputs for deployment scripts and azd
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
