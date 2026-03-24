@@ -70,7 +70,7 @@ module inventoryApi '../core/host/container-app.bicep' = {
         action: 'Allow'
       }
     ]
-    stickySessionAffinity: 'sticky'
+    stickySessionAffinity: 'none'
     allowInsecure: false
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
