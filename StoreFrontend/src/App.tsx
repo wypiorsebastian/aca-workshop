@@ -5,6 +5,7 @@ function App() {
   return (
     <div className="app">
       <header className="header">
+        <p className="deployment-badge">Green candidate</p>
         <h1>Store Frontend</h1>
       </header>
       <main>

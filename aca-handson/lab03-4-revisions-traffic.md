@@ -323,7 +323,6 @@ az deployment sub create \
   --template-file infra/main.bicep \
   --parameters environmentName=samplestore \
   --parameters location=polandcentral \
-  --parameters imageTag=lab03-4-v1 \
   --parameters inventoryApiImageTag=lab03-4-v1 \
   --parameters inventoryApiActiveRevisionsMode=Multiple \
   --parameters inventoryApiRevisionSuffix=stable

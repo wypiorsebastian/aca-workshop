@@ -5,7 +5,7 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-23
+- **Ostatnia aktywnosc:** 2026-03-26
 - **Aktualny modul:** Modul 3 - Container Apps - Konfiguracja gleboka
 
 ---
@@ -68,15 +68,15 @@
   - Rozpoczeto: 2026-03-23
   - Notatki: [lab03-4-notes.md](./notes/lab03-4-notes.md)
 
-- [ ] **Lab 03.5** - Blue/Green Deployment
-  - Plik: lab03-5-blue-green.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.5** - Blue/Green Deployment
+  - Plik: [lab03-5-blue-green.md](./lab03-5-blue-green.md)
+  - Rozpoczeto: 2026-03-24
+  - Notatki: [lab03-5-notes.md](./notes/lab03-5-notes.md)
 
-- [ ] **Lab 03.6** - Health Probes: Liveness, Readiness i Startup
-  - Plik: lab03-6-health-probes.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.6** - Health Probes: Liveness, Readiness i Startup
+  - Plik: [lab03-6-health-probes.md](./lab03-6-health-probes.md)
+  - Rozpoczeto: 2026-03-26
+  - Notatki: [lab03-6-notes.md](./notes/lab03-6-notes.md)
 
 - [ ] **Lab 03.7** - Zasoby, zmienne srodowiskowe, init containers i sidecar
   - Plik: lab03-7-multicontainer.md
@@ -328,5 +328,7 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-03-26 | Lab 03.6 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
+| 2026-03-24 | Lab 03.5 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-23 | Lab 03.4 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-18 | Lab 03.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

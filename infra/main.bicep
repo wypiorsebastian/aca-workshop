@@ -6,14 +6,14 @@ param environmentName string
 @description('Primary location for all resources')
 param location string
 
-@description('Image tag for container images')
-param imageTag string = 'latest'
-
 @description('Use placeholder image for initial deployment (before real images are pushed to ACR)')
 param usePlaceholderImage bool = false
 
-@description('Optional image tag override for Inventory API')
-param inventoryApiImageTag string = imageTag
+@description('Image tag for Products API')
+param productsApiImageTag string = 'latest'
+
+@description('Image tag for Inventory API')
+param inventoryApiImageTag string = 'latest'
 
 @allowed([
   'Single'
@@ -27,6 +27,22 @@ param inventoryApiRevisionSuffix string = ''
 
 @description('Optional traffic split rules for Inventory API ingress')
 param inventoryApiTraffic array = []
+
+@description('Image tag for Store Frontend')
+param storeFrontendImageTag string = 'latest'
+
+@allowed([
+  'Single'
+  'Multiple'
+])
+@description('Revision mode for Store Frontend')
+param storeFrontendActiveRevisionsMode string = 'Single'
+
+@description('Optional revision suffix for Store Frontend')
+param storeFrontendRevisionSuffix string = ''
+
+@description('Optional traffic split rules for Store Frontend ingress')
+param storeFrontendTraffic array = []
 
 // Generate a unique suffix for globally unique resource names
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
@@ -94,10 +110,6 @@ module registryAccess 'core/security/registry-access.bicep' = {
     containerRegistryName: containerRegistry.outputs.name
     principalId: userIdentity.outputs.principalId
   }
-  dependsOn: [
-    containerRegistry
-    userIdentity
-  ]
 }
 
 // Deploy Container Apps Environment
@@ -124,7 +136,7 @@ module productsApi 'app/products-api.bicep' = {
     containerAppsEnvironmentName: containerAppsEnvironment.outputs.name
     containerRegistryName: containerRegistry.outputs.name
     userAssignedIdentityId: userIdentity.outputs.id
-    imageTag: imageTag
+    imageTag: productsApiImageTag
     usePlaceholderImage: usePlaceholderImage
   }
   dependsOn: [
@@ -143,7 +155,6 @@ module inventoryApi 'app/inventory-api.bicep' = {
     containerAppsEnvironmentName: containerAppsEnvironment.outputs.name
     containerRegistryName: containerRegistry.outputs.name
     userAssignedIdentityId: userIdentity.outputs.id
-    imageTag: imageTag
     inventoryApiImageTag: inventoryApiImageTag
     productsApiUrl: productsApi.outputs.internalUrl
     usePlaceholderImage: usePlaceholderImage
@@ -167,7 +178,10 @@ module storeFrontend 'app/store-frontend.bicep' = {
     containerAppsEnvironmentName: containerAppsEnvironment.outputs.name
     containerRegistryName: containerRegistry.outputs.name
     userAssignedIdentityId: userIdentity.outputs.id
-    imageTag: imageTag
+    storeFrontendImageTag: storeFrontendImageTag
+    activeRevisionsMode: storeFrontendActiveRevisionsMode
+    revisionSuffix: storeFrontendRevisionSuffix
+    traffic: storeFrontendTraffic
     usePlaceholderImage: usePlaceholderImage
   }
   dependsOn: [
@@ -186,6 +200,11 @@ module acaRouteConfig 'core/host/aca-route-config.bicep' = {
     inventoryApiAppName: inventoryApiName
     storeFrontendAppName: storeFrontendName
   }
+  dependsOn: [
+    productsApi
+    inventoryApi
+    storeFrontend
+  ]
 }
 
 

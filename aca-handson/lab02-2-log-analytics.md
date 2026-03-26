@@ -177,7 +177,9 @@ az deployment sub create \
   --parameters \
     environmentName=samplestore \
     location=polandcentral \
-    imageTag=lab01 \
+    productsApiImageTag=lab01 \
+    inventoryApiImageTag=lab01 \
+    storeFrontendImageTag=lab01 \
     usePlaceholderImage=false \
     logAnalyticsRetentionInDays=90 \
     logAnalyticsDailyQuotaGb=1 \

@@ -16,11 +16,20 @@ param containerRegistryName string
 @description('The resource ID of the user-assigned managed identity')
 param userAssignedIdentityId string
 
-@description('The image tag')
-param imageTag string = 'latest'
-
 @description('Use placeholder image for initial deployment')
 param usePlaceholderImage bool = false
+
+@description('The image tag for Store Frontend')
+param storeFrontendImageTag string = 'latest'
+
+@allowed([
+  'Single'
+  'Multiple'
+])
+param activeRevisionsMode string = 'Single'
+
+param revisionSuffix string = ''
+param traffic array = []
 
 // Note: VITE_API_URL is a build-time variable and must be passed via docker build --build-arg
 // It cannot be configured here as an environment variable at runtime
@@ -30,6 +39,10 @@ module storeFrontend '../core/host/container-app.bicep' = {
   params: {
     name: name
     location: location
+    imageName: 'store-frontend:${storeFrontendImageTag}'
+    activeRevisionsMode: activeRevisionsMode
+    revisionSuffix: revisionSuffix
+    traffic: traffic
     ingressEnabled: true
     ingressTargetPort: 80
     ingressExternal: true
@@ -39,7 +52,6 @@ module storeFrontend '../core/host/container-app.bicep' = {
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId
-    imageName: 'store-frontend:${imageTag}'
     targetPort: 80
     usePlaceholderImage: usePlaceholderImage
     env: []

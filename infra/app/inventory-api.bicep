@@ -16,11 +16,8 @@ param containerRegistryName string
 @description('The resource ID of the user-assigned managed identity')
 param userAssignedIdentityId string
 
-@description('The image tag')
-param imageTag string = 'latest'
-
-@description('Optional image tag override for Inventory API')
-param inventoryApiImageTag string = imageTag
+@description('The image tag for Inventory API')
+param inventoryApiImageTag string = 'latest'
 
 @description('The internal URL of the Products API')
 param productsApiUrl string

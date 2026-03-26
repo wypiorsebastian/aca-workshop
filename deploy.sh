@@ -12,16 +12,21 @@
 #   ./deploy.sh [options]
 #
 # Options:
-#   -e, --environment    Environment name (default: samplestore)
-#   -l, --location       Azure region (default: polandcentral)
-#   -t, --tag            Image tag (default: latest)
-#   --skip-infra         Skip infrastructure deployment
-#   --skip-build         Skip Docker build and push
-#   -h, --help           Show this help message
+#   -e, --environment          Environment name (default: samplestore)
+#   -l, --location             Azure region (default: polandcentral)
+#   --products-tag <tag>       Image tag for ProductsApi  (default: latest)
+#   --inventory-tag <tag>      Image tag for InventoryApi (default: latest)
+#   --frontend-tag <tag>       Image tag for StoreFrontend (default: latest)
+#   -t, --tag <tag>            Shorthand: sets all three tags at once
+#   --skip-infra               Skip infrastructure deployment
+#   --skip-build               Skip Docker build and push
+#   -h, --help                 Show this help message
 #
 # Examples:
 #   ./deploy.sh
-#   ./deploy.sh -e mystore -l westeurope -t v1.0.0
+#   ./deploy.sh -t v1.0.0
+#   ./deploy.sh --products-tag v2.1.0 --inventory-tag v1.4.0 --frontend-tag v1.3.0
+#   ./deploy.sh --frontend-tag lab03-5-green --skip-infra --skip-build
 #   ./deploy.sh --skip-infra
 
 set -e
@@ -29,7 +34,9 @@ set -e
 # Default values
 ENVIRONMENT_NAME="samplestore"
 LOCATION="polandcentral"
-IMAGE_TAG="latest"
+PRODUCTS_TAG="latest"
+INVENTORY_TAG="latest"
+FRONTEND_TAG="latest"
 SKIP_INFRASTRUCTURE=false
 SKIP_BUILD=false
 
@@ -58,7 +65,21 @@ while [[ $# -gt 0 ]]; do
             shift 2
             ;;
         -t|--tag)
-            IMAGE_TAG="$2"
+            PRODUCTS_TAG="$2"
+            INVENTORY_TAG="$2"
+            FRONTEND_TAG="$2"
+            shift 2
+            ;;
+        --products-tag)
+            PRODUCTS_TAG="$2"
+            shift 2
+            ;;
+        --inventory-tag)
+            INVENTORY_TAG="$2"
+            shift 2
+            ;;
+        --frontend-tag)
+            FRONTEND_TAG="$2"
             shift 2
             ;;
         --skip-infra)
@@ -70,7 +91,7 @@ while [[ $# -gt 0 ]]; do
             shift
             ;;
         -h|--help)
-            head -30 "$0" | tail -25
+            head -35 "$0" | tail -30
             exit 0
             ;;
         *)
@@ -86,10 +107,12 @@ DEPLOYMENT_NAME="${ENVIRONMENT_NAME}-deployment-$(date +%Y%m%d-%H%M%S)"
 echo -e "${CYAN}========================================"
 echo "SampleStore Azure Deployment"
 echo -e "========================================${NC}"
-echo "Environment: $ENVIRONMENT_NAME"
-echo "Location: $LOCATION"
-echo "Image Tag: $IMAGE_TAG"
-echo "Deployment Name: $DEPLOYMENT_NAME"
+echo "Environment:    $ENVIRONMENT_NAME"
+echo "Location:       $LOCATION"
+echo "ProductsApi:    $PRODUCTS_TAG"
+echo "InventoryApi:   $INVENTORY_TAG"
+echo "StoreFrontend:  $FRONTEND_TAG"
+echo "Deployment:     $DEPLOYMENT_NAME"
 echo ""
 
 # Step 1: Verify Azure CLI login
@@ -110,7 +133,13 @@ if [ "$SKIP_INFRASTRUCTURE" = false ]; then
     az deployment sub create \
         --location "$LOCATION" \
         --template-file infra/main.bicep \
-        --parameters environmentName="$ENVIRONMENT_NAME" location="$LOCATION" imageTag="$IMAGE_TAG" usePlaceholderImage=true \
+        --parameters \
+            environmentName="$ENVIRONMENT_NAME" \
+            location="$LOCATION" \
+            productsApiImageTag="$PRODUCTS_TAG" \
+            inventoryApiImageTag="$INVENTORY_TAG" \
+            storeFrontendImageTag="$FRONTEND_TAG" \
+            usePlaceholderImage=true \
         --name "$DEPLOYMENT_NAME" \
         || error_exit "Infrastructure deployment failed"
     echo -e "${GREEN}Infrastructure deployed successfully${NC}"
@@ -155,34 +184,34 @@ if [ "$SKIP_BUILD" = false ]; then
     echo -e "${YELLOW}Step 5: Building and pushing Docker images...${NC}"
 
     # ProductsApi
-    echo -e "${CYAN}Building ProductsApi...${NC}"
-    docker build -f ProductsApi/Dockerfile -t "${ACR_ENDPOINT}/products-api:${IMAGE_TAG}" . \
+    echo -e "${CYAN}Building ProductsApi ($PRODUCTS_TAG)...${NC}"
+    docker build -f ProductsApi/Dockerfile -t "${ACR_ENDPOINT}/products-api:${PRODUCTS_TAG}" . \
         || error_exit "ProductsApi build failed"
     echo -e "${CYAN}Pushing ProductsApi...${NC}"
-    docker push "${ACR_ENDPOINT}/products-api:${IMAGE_TAG}" \
+    docker push "${ACR_ENDPOINT}/products-api:${PRODUCTS_TAG}" \
         || error_exit "ProductsApi push failed"
-    echo -e "${GREEN}ProductsApi deployed${NC}"
+    echo -e "${GREEN}ProductsApi pushed: ${PRODUCTS_TAG}${NC}"
 
     # InventoryApi
-    echo -e "${CYAN}Building InventoryApi...${NC}"
-    docker build -f InventoryApi/Dockerfile -t "${ACR_ENDPOINT}/inventory-api:${IMAGE_TAG}" . \
+    echo -e "${CYAN}Building InventoryApi ($INVENTORY_TAG)...${NC}"
+    docker build -f InventoryApi/Dockerfile -t "${ACR_ENDPOINT}/inventory-api:${INVENTORY_TAG}" . \
         || error_exit "InventoryApi build failed"
     echo -e "${CYAN}Pushing InventoryApi...${NC}"
-    docker push "${ACR_ENDPOINT}/inventory-api:${IMAGE_TAG}" \
+    docker push "${ACR_ENDPOINT}/inventory-api:${INVENTORY_TAG}" \
         || error_exit "InventoryApi push failed"
-    echo -e "${GREEN}InventoryApi deployed${NC}"
+    echo -e "${GREEN}InventoryApi pushed: ${INVENTORY_TAG}${NC}"
 
     # StoreFrontend (with VITE_API_URL build arg)
-    echo -e "${CYAN}Building StoreFrontend with VITE_API_URL=$INVENTORY_API_URL...${NC}"
+    echo -e "${CYAN}Building StoreFrontend ($FRONTEND_TAG) with VITE_API_URL=$INVENTORY_API_URL...${NC}"
     docker build -f StoreFrontend/Dockerfile \
         --build-arg VITE_API_URL="$INVENTORY_API_URL" \
-        -t "${ACR_ENDPOINT}/store-frontend:${IMAGE_TAG}" \
+        -t "${ACR_ENDPOINT}/store-frontend:${FRONTEND_TAG}" \
         StoreFrontend/ \
         || error_exit "StoreFrontend build failed"
     echo -e "${CYAN}Pushing StoreFrontend...${NC}"
-    docker push "${ACR_ENDPOINT}/store-frontend:${IMAGE_TAG}" \
+    docker push "${ACR_ENDPOINT}/store-frontend:${FRONTEND_TAG}" \
         || error_exit "StoreFrontend push failed"
-    echo -e "${GREEN}StoreFrontend deployed${NC}"
+    echo -e "${GREEN}StoreFrontend pushed: ${FRONTEND_TAG}${NC}"
     echo ""
 
     # Step 6: Update Container Apps with real images
@@ -192,7 +221,13 @@ if [ "$SKIP_BUILD" = false ]; then
     az deployment sub create \
         --location "$LOCATION" \
         --template-file infra/main.bicep \
-        --parameters environmentName="$ENVIRONMENT_NAME" location="$LOCATION" imageTag="$IMAGE_TAG" usePlaceholderImage=false \
+        --parameters \
+            environmentName="$ENVIRONMENT_NAME" \
+            location="$LOCATION" \
+            productsApiImageTag="$PRODUCTS_TAG" \
+            inventoryApiImageTag="$INVENTORY_TAG" \
+            storeFrontendImageTag="$FRONTEND_TAG" \
+            usePlaceholderImage=false \
         --name "$UPDATE_DEPLOYMENT_NAME" \
         || error_exit "Container Apps update failed"
 

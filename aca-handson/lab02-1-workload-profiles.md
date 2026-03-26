@@ -285,7 +285,9 @@ az deployment sub create \
   --parameters \
     environmentName=samplestore \
     location=polandcentral \
-    imageTag=lab01 \
+    productsApiImageTag=lab01 \
+    inventoryApiImageTag=lab01 \
+    storeFrontendImageTag=lab01 \
     usePlaceholderImage=false \
     useDedicatedProfile=true \
   --name $DEPLOYMENT_NAME
@@ -442,7 +444,9 @@ az deployment sub create \
   --parameters \
     environmentName=samplestore \
     location=polandcentral \
-    imageTag=lab01 \
+    productsApiImageTag=lab01 \
+    inventoryApiImageTag=lab01 \
+    storeFrontendImageTag=lab01 \
     usePlaceholderImage=false \
     useDedicatedProfile=false \
   --name "samplestore-back-to-consumption-$(date +%Y%m%d-%H%M%S)"

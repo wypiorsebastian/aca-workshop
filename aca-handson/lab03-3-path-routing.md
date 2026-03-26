@@ -257,7 +257,9 @@ Jesli nie zmieniales kodu aplikacji ani obrazow, wdrazaj tylko Bicep z istniejac
 az deployment sub create \
   --location "polandcentral" \
   --template-file infra/main.bicep \
-  --parameters environmentName="samplestore" location="polandcentral" imageTag="latest" usePlaceholderImage=false \
+  --parameters environmentName="samplestore" location="polandcentral" \
+  --parameters productsApiImageTag="latest" inventoryApiImageTag="latest" storeFrontendImageTag="latest" \
+  --parameters usePlaceholderImage=false \
   --name "samplestore-routing-$(date +%Y%m%d-%H%M%S)"
 ```
 
