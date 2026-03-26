@@ -7,13 +7,27 @@ var builder = WebApplication.CreateBuilder(args);
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
-builder.Services.AddHealthChecks();
+
+var productsApiBaseUrl = builder.Configuration["ProductsApi:BaseUrl"] ?? "http://localhost:5001";
+
+builder.Services.AddHealthChecks()
+    .Add(new Microsoft.Extensions.Diagnostics.HealthChecks.HealthCheckRegistration(
+        "products-api",
+        serviceProvider => new InventoryApi.Services.ProductsApiHealthCheck(
+            serviceProvider.GetRequiredService<IHttpClientFactory>(),
+            productsApiBaseUrl),
+        failureStatus: Microsoft.Extensions.Diagnostics.HealthChecks.HealthStatus.Unhealthy,
+        tags: ["ready"]
+    ));
+
 builder.Services.AddSingleton<IInventoryRepository, InMemoryInventoryRepository>();
 
 builder.Services.AddHttpClient<ProductsApiClient>(client =>
 {
-    client.BaseAddress = new Uri(builder.Configuration["ProductsApi:BaseUrl"] ?? "http://localhost:5001");
+    client.BaseAddress = new Uri(productsApiBaseUrl);
 });
+
+builder.Services.AddHttpClient("health-check");
 
 builder.Services.AddCors(options =>
 {
@@ -35,6 +49,16 @@ if (app.Environment.IsDevelopment())
 
 app.UseCors();
 app.UseHttpsRedirection();
+
+app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = _ => false
+});
+
+app.MapHealthChecks("/health/ready", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions
+{
+    Predicate = healthCheck => healthCheck.Tags.Contains("ready")
+});
 
 app.MapHealthChecks("/health");
 
