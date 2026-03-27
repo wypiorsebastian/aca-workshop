@@ -32,6 +32,19 @@ module productsApi '../core/host/container-app.bicep' = {
     ingressExternal: false
     ingressTargetPort: 8080
     ingressTransport: 'http'
+    livenessProbePath: '/health/live'
+    readinessProbePath: '/health/ready'
+    startupProbePath: '/health/live'
+    startupInitialDelaySeconds: 0
+    startupPeriodSeconds: 5
+    startupFailureThreshold: 12   // 60s max startup dla ProductsApi
+    livenessInitialDelaySeconds: 0
+    livenessPeriodSeconds: 30
+    livenessFailureThreshold: 3
+    readinessInitialDelaySeconds: 0
+    readinessPeriodSeconds: 10
+    readinessFailureThreshold: 3
+    readinessSuccessThreshold: 1
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName

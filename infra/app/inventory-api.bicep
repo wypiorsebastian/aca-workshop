@@ -44,6 +44,22 @@ module inventoryApi '../core/host/container-app.bicep' = {
     ingressExternal: true
     ingressTransport: 'http'
     ingressTargetPort: 8080
+    livenessProbePath: '/health/live'
+    readinessProbePath: '/health/ready'
+    startupProbePath: '/health/live'
+    // Startup probe: do 300s (30 prob * 10s) na inicjalizacje
+    startupInitialDelaySeconds: 0
+    startupPeriodSeconds: 10
+    startupFailureThreshold: 30
+    // Liveness: sprawdzaj co 30s, 3 failure = restart
+    livenessInitialDelaySeconds: 0
+    livenessPeriodSeconds: 30
+    livenessFailureThreshold: 3
+    // Readiness: sprawdzaj co 15s, wyjdz z LB po 3 failure
+    readinessInitialDelaySeconds: 0
+    readinessPeriodSeconds: 15
+    readinessFailureThreshold: 3
+    readinessSuccessThreshold: 1
     // corsAllowedOrigins: [
     //   'https://store.contoso.com'
     // ]

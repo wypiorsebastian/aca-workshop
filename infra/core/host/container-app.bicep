@@ -39,6 +39,47 @@ param memory string = '0.5Gi'
 
 @description('The path for health probes')
 param healthProbePath string = '/health'
+@description('The path for liveness probe')
+param livenessProbePath string = '/health/live'
+
+@description('The path for readiness probe')
+param readinessProbePath string = '/health/ready'
+
+@description('The path for startup probe')
+param startupProbePath string = '/health/live'
+
+// Startup probe konfiguracja
+@description('Initial delay seconds for startup probe')
+param startupInitialDelaySeconds int = 0
+
+@description('Period seconds for startup probe')
+param startupPeriodSeconds int = 10
+
+@description('Failure threshold for startup probe - ilosc prob przed restartem')
+param startupFailureThreshold int = 30
+
+// Liveness probe konfiguracja
+@description('Initial delay seconds for liveness probe')
+param livenessInitialDelaySeconds int = 0
+
+@description('Period seconds for liveness probe')
+param livenessPeriodSeconds int = 30
+
+@description('Failure threshold for liveness probe')
+param livenessFailureThreshold int = 3
+
+// Readiness probe konfiguracja
+@description('Initial delay seconds for readiness probe')
+param readinessInitialDelaySeconds int = 0
+
+@description('Period seconds for readiness probe')
+param readinessPeriodSeconds int = 15
+
+@description('Failure threshold for readiness probe')
+param readinessFailureThreshold int = 3
+
+@description('Success threshold for readiness probe')
+param readinessSuccessThreshold int = 1
 
 @description('Use placeholder image for initial deployment (before real images are pushed)')
 param usePlaceholderImage bool = false
@@ -149,22 +190,38 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
           env: env
           probes: [
             {
-              type: 'Liveness'
+              type: 'Startup'
               httpGet: {
-                path: healthProbePath
+                path: startupProbePath
                 port: targetPort
               }
-              initialDelaySeconds: 10
-              periodSeconds: 30
+              initialDelaySeconds: startupInitialDelaySeconds
+              periodSeconds: startupPeriodSeconds
+              failureThreshold: startupFailureThreshold
+              timeoutSeconds: 3
+            }
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: livenessProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: livenessInitialDelaySeconds
+              periodSeconds: livenessPeriodSeconds
+              failureThreshold: livenessFailureThreshold
+              timeoutSeconds: 3
             }
             {
               type: 'Readiness'
               httpGet: {
-                path: healthProbePath
+                path: readinessProbePath
                 port: targetPort
               }
-              initialDelaySeconds: 5
-              periodSeconds: 10
+              initialDelaySeconds: readinessInitialDelaySeconds
+              periodSeconds: readinessPeriodSeconds
+              failureThreshold: readinessFailureThreshold
+              successThreshold: readinessSuccessThreshold
+              timeoutSeconds: 3
             }
           ]
         }
