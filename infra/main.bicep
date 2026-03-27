@@ -157,6 +157,7 @@ module inventoryApi 'app/inventory-api.bicep' = {
     userAssignedIdentityId: userIdentity.outputs.id
     inventoryApiImageTag: inventoryApiImageTag
     productsApiUrl: productsApi.outputs.internalUrl
+    initContainerProductsApiFqdn: productsApi.outputs.fqdn
     usePlaceholderImage: usePlaceholderImage
     activeRevisionsMode: inventoryApiActiveRevisionsMode
     revisionSuffix: inventoryApiRevisionSuffix

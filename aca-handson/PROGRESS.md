@@ -5,7 +5,7 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-26
+- **Ostatnia aktywnosc:** 2026-03-27
 - **Aktualny modul:** Modul 3 - Container Apps - Konfiguracja gleboka
 
 ---
@@ -78,10 +78,10 @@
   - Rozpoczeto: 2026-03-26
   - Notatki: [lab03-6-notes.md](./notes/lab03-6-notes.md)
 
-- [ ] **Lab 03.7** - Zasoby, zmienne srodowiskowe, init containers i sidecar
-  - Plik: lab03-7-multicontainer.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 03.7** - Zasoby, zmienne srodowiskowe, init containers i sidecar
+  - Plik: [lab03-7-multicontainer.md](./lab03-7-multicontainer.md)
+  - Rozpoczeto: 2026-03-27
+  - Notatki: [lab03-7-notes.md](./notes/lab03-7-notes.md)
 
 ---
 
@@ -328,6 +328,7 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-03-27 | Lab 03.7 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-26 | Lab 03.6 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-24 | Lab 03.5 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-23 | Lab 03.4 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

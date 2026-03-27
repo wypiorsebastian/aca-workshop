@@ -124,6 +124,21 @@ param activeRevisionsMode string = 'Single'
 param revisionSuffix string = ''
 param traffic array = []
 
+@description('Init containers - uruchamiane sekwencyjnie przed glownymi kontenerami')
+param initContainers array = []
+
+@description('Dodatkowe kontenery (sidecar) uruchamiane rownolegle z glownym')
+param additionalContainers array = []
+
+@description('Woluminy dostepne dla kontenerow w tej replice')
+param volumes array = []
+
+@description('Czas w sekundach na graceful shutdown po wyslaniu SIGTERM')
+param terminationGracePeriodSeconds int = 30
+
+@description('Volume mounts dla glownego kontenera')
+param containerVolumeMounts array = []
+
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
@@ -179,7 +194,9 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
     }
     template: {
       revisionSuffix: revisionSuffix != '' ? revisionSuffix : null
-      containers: [
+      terminationGracePeriodSeconds: terminationGracePeriodSeconds
+      initContainers: empty(initContainers) ? null : initContainers
+      containers: empty(additionalContainers) ? [
         {
           name: name
           image: containerImage
@@ -188,6 +205,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
             memory: memory
           }
           env: env
+          volumeMounts: empty(containerVolumeMounts) ? null : containerVolumeMounts
           probes: [
             {
               type: 'Startup'
@@ -225,7 +243,55 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
             }
           ]
         }
-      ]
+      ] : concat([
+        {
+          name: name
+          image: containerImage
+          resources: {
+            cpu: json(cpu)
+            memory: memory
+          }
+          env: env
+          volumeMounts: empty(containerVolumeMounts) ? null : containerVolumeMounts
+          probes: [
+            {
+              type: 'Startup'
+              httpGet: {
+                path: startupProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: startupInitialDelaySeconds
+              periodSeconds: startupPeriodSeconds
+              failureThreshold: startupFailureThreshold
+              timeoutSeconds: 3
+            }
+            {
+              type: 'Liveness'
+              httpGet: {
+                path: livenessProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: livenessInitialDelaySeconds
+              periodSeconds: livenessPeriodSeconds
+              failureThreshold: livenessFailureThreshold
+              timeoutSeconds: 3
+            }
+            {
+              type: 'Readiness'
+              httpGet: {
+                path: readinessProbePath
+                port: targetPort
+              }
+              initialDelaySeconds: readinessInitialDelaySeconds
+              periodSeconds: readinessPeriodSeconds
+              failureThreshold: readinessFailureThreshold
+              successThreshold: readinessSuccessThreshold
+              timeoutSeconds: 3
+            }
+          ]
+        }
+      ], additionalContainers)
+      volumes: empty(volumes) ? null : volumes
       scale: {
         minReplicas: minReplicas
         maxReplicas: maxReplicas

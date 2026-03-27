@@ -22,8 +22,20 @@ param inventoryApiImageTag string = 'latest'
 @description('The internal URL of the Products API')
 param productsApiUrl string
 
+@description('Pelne FQDN ProductsApi dla init containera (musl/Alpine wymaga FQDN zamiast krotkiej nazwy)')
+param initContainerProductsApiFqdn string = ''
+
 @description('Use placeholder image for initial deployment')
 param usePlaceholderImage bool = false
+
+@description('Czy uruchomic init container sprawdzajacy dostepnosc ProductsApi')
+param enableInitContainer bool = true
+
+@description('Ilosc sekund timeout dla jednej proby w init containerze')
+param initContainerTimeoutSeconds int = 5
+
+@description('Maksymalna ilosc prob w init containerze (ilosc * 5s = max czekania)')
+param initContainerMaxRetries int = 60
 
 @allowed([
   'Single'
@@ -34,6 +46,41 @@ param activeRevisionsMode string = 'Single'
 param revisionSuffix string = ''
 @description('Optional traffic for Inventory API')
 param traffic array = []
+
+@description('Czy uruchomic sidecar OpenTelemetry Collectora')
+param enableOtelSidecar bool = true
+
+@description('Wersja obrazu OTel Collectora')
+param otelCollectorImageTag string = '0.115.0'
+
+// Minimalna konfiguracja OTel Collectora:
+// - odbiera trace/metryki przez OTLP (gRPC :4317, HTTP :4318)
+// - eksportuje przez 'debug' exporter (logi konsolowe) - widoczne przez 'az containerapp logs'
+var otelCollectorConfig = '''
+receivers:
+  otlp:
+    protocols:
+      grpc:
+        endpoint: 0.0.0.0:4317
+      http:
+        endpoint: 0.0.0.0:4318
+processors:
+  batch:
+    timeout: 10s
+exporters:
+  debug:
+    verbosity: normal
+service:
+  pipelines:
+    traces:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+    metrics:
+      receivers: [otlp]
+      processors: [batch]
+      exporters: [debug]
+'''
 
 module inventoryApi '../core/host/container-app.bicep' = {
   name: 'inventory-api-app'
@@ -104,9 +151,80 @@ module inventoryApi '../core/host/container-app.bicep' = {
         name: 'ProductsApi__BaseUrl'
         value: productsApiUrl
       }
+      {
+        name: 'OTEL_EXPORTER_OTLP_ENDPOINT'
+        value: enableOtelSidecar ? 'http://localhost:4317' : ''
+      }
+      {
+        name: 'OTEL_SERVICE_NAME'
+        value: 'inventory-api'
+      }
     ]
     minReplicas: 1
     maxReplicas: 5
+    terminationGracePeriodSeconds: 60
+    initContainers: enableInitContainer
+      ? [
+          {
+            name: 'check-products-api'
+            image: 'docker.io/curlimages/curl:8.11.1'
+            command: [
+              'sh'
+              '-c'
+              'i=0; until curl -sf --max-time ${initContainerTimeoutSeconds} $PRODUCTS_API_URL/health/live; do i=$((i+1)); if [ $i -ge ${initContainerMaxRetries} ]; then echo "BLAD: ProductsApi niedostepny po ${initContainerMaxRetries} probach - przerywam start"; exit 1; fi; echo "Proba $i/${initContainerMaxRetries}: ProductsApi niedostepny - czekam 5s..."; sleep 5; done; echo "ProductsApi dostepny - uruchamiam InventoryApi"'
+            ]
+            resources: {
+              cpu: json('0.25')
+              memory: '0.5Gi'
+            }
+            env: [
+              {
+                name: 'PRODUCTS_API_URL'
+                // Alpine/musl nie rozwiazuje krotkich nazw DNS - wymagane pelne FQDN
+                value: empty(initContainerProductsApiFqdn) ? productsApiUrl : 'http://${initContainerProductsApiFqdn}'
+              }
+            ]
+          }
+        ]
+      : []
+    volumes: enableOtelSidecar ? [
+      {
+        name: 'otel-data'
+        storageType: 'EmptyDir'
+      }
+    ] : []
+    containerVolumeMounts: enableOtelSidecar ? [
+      {
+        volumeName: 'otel-data'
+        mountPath: '/tmp/otel-data'
+      }
+    ] : []
+    additionalContainers: enableOtelSidecar ? [
+      {
+        name: 'otel-collector'
+        image: 'docker.io/otel/opentelemetry-collector:${otelCollectorImageTag}'
+        args: [
+          '--config'
+          'env:OTEL_CONFIG_YAML'
+        ]
+        resources: {
+          cpu: json('0.25')
+          memory: '0.5Gi'
+        }
+        env: [
+          {
+            name: 'OTEL_CONFIG_YAML'
+            value: otelCollectorConfig
+          }
+        ]
+        volumeMounts: [
+          {
+            volumeName: 'otel-data'
+            mountPath: '/tmp/otel-data'
+          }
+        ]
+      }
+    ] : []
   }
 }
 

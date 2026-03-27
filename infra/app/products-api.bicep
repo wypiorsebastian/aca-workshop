@@ -72,5 +72,5 @@ output name string = productsApi.outputs.name
 @description('The internal URL of the Products API')
 output internalUrl string = productsApi.outputs.internalUrl
 
-//@description('The FQDN of the Products API')
-//output fqdn string = productsApi.outputs.fqdn
+@description('The internal FQDN of the Products API (pelna nazwa do DNS resolution)')
+output fqdn string = productsApi.outputs.fqdn

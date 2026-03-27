@@ -5,7 +5,7 @@
     "environmentName":          { "value": "samplestore" },
     "location":                 { "value": "polandcentral" },
     "usePlaceholderImage":      { "value": false },
-    "productsApiImageTag":      { "value": "lab03-6" },
+    "productsApiImageTag":      { "value": "lab03-7" },
     "inventoryApiImageTag":     { "value": "lab03-6" },
     "storeFrontendImageTag":    { "value": "lab03-5-green" }
   }
