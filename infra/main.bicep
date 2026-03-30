@@ -56,6 +56,7 @@ var containerAppsEnvironmentName = 'cae-${environmentName}'
 var productsApiName = 'ca-products-${resourceToken}'
 var inventoryApiName = 'ca-inventory-${resourceToken}'
 var storeFrontendName = 'ca-frontend-${resourceToken}'
+var keyVaultName = 'kv-${resourceToken}'
 
 // Tags applied to all resources
 var tags = {
@@ -112,6 +113,26 @@ module registryAccess 'core/security/registry-access.bicep' = {
   }
 }
 
+module keyVault 'core/security/key-vault.bicep' = {
+  name: 'key-vault'
+  scope: rg
+  params: {
+    name: keyVaultName
+    location: location
+    tags: tags
+    managedIdentityPrincipalId: userIdentity.outputs.principalId
+  }
+}
+
+// Stworz sekrety w Key Vault
+module keyVaultSecrets 'core/security/key-vault-secrets.bicep' = {
+  name: 'key-vault-secrets'
+  scope: rg
+  params: {
+    keyVaultName: keyVault.outputs.name
+  }
+}
+
 // Deploy Container Apps Environment
 module containerAppsEnvironment 'core/host/container-apps-environment.bicep' = {
   name: 'container-apps-environment'
@@ -162,6 +183,9 @@ module inventoryApi 'app/inventory-api.bicep' = {
     activeRevisionsMode: inventoryApiActiveRevisionsMode
     revisionSuffix: inventoryApiRevisionSuffix
     traffic: inventoryApiTraffic
+    dbConnectionStringSecretUri: keyVaultSecrets.outputs.dbConnectionStringSecretUri
+    paymentApiKeySecretUri: keyVaultSecrets.outputs.paymentApiKeySecretUri
+    mountSecretsAsVolume: true
   }
   dependsOn: [
     registryAccess

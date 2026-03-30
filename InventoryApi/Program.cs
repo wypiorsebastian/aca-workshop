@@ -4,6 +4,16 @@ using InventoryApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
+var secretsPath = builder.Configuration["SecretsPath"] ?? "/mnt/secrets";
+if (Directory.Exists(secretsPath))
+{
+    builder.Configuration.AddKeyPerFile(
+        directoryPath: secretsPath,
+        optional: true,      // nie rzucaj wyjatku jesli katalog nie istnieje
+        reloadOnChange: true // obserwuj zmiany plikow (rotacja sekretow)
+    );
+}
+
 // Add services to the container.
 // Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
 builder.Services.AddOpenApi();
@@ -48,6 +58,25 @@ if (app.Environment.IsDevelopment())
 }
 
 app.UseCors();
+
+if (app.Environment.IsProduction())
+{
+    app.MapGet("/debug/secrets-info", (IConfiguration config) =>
+    {
+        // Pokazuje czy klucze sa dostepne - NIE pokazuje wartosci
+        return new
+        {
+            DbConnectionStringPresent = !string.IsNullOrEmpty(config["inventory-db-connection-string"]),
+            PaymentApiKeyPresent = !string.IsNullOrEmpty(config["payment-api-key"]),
+            SecretsPathExists = Directory.Exists(config["SecretsPath"] ?? "/mnt/secrets"),
+            SecretFiles = Directory.Exists(config["SecretsPath"] ?? "/mnt/secrets")
+                ? Directory.GetFiles(config["SecretsPath"] ?? "/mnt/secrets")
+                           .Select(Path.GetFileName)
+                           .ToArray()
+                : Array.Empty<string>()
+        };
+    });
+}
 app.UseHttpsRedirection();
 
 app.MapHealthChecks("/health/live", new Microsoft.AspNetCore.Diagnostics.HealthChecks.HealthCheckOptions

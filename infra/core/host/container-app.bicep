@@ -139,6 +139,9 @@ param terminationGracePeriodSeconds int = 30
 @description('Volume mounts dla glownego kontenera')
 param containerVolumeMounts array = []
 
+@description('Secrets for the container app (inline values or Key Vault references)')
+param secrets array = []
+
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
@@ -166,6 +169,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
     managedEnvironmentId: containerAppsEnvironment.id
     configuration: {
       activeRevisionsMode: activeRevisionsMode
+      secrets: empty(secrets) ? null : secrets
       ingress: ingressEnabled ? {
         external: ingressExternal
         targetPort: ingressTargetPort

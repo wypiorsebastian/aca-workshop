@@ -53,6 +53,17 @@ param enableOtelSidecar bool = true
 @description('Wersja obrazu OTel Collectora')
 param otelCollectorImageTag string = '0.115.0'
 
+@description('URI sekretu connection string do bazy danych w Key Vault')
+param dbConnectionStringSecretUri string = ''
+
+@description('URI sekretu klucza API platnosci w Key Vault')
+param paymentApiKeySecretUri string = ''
+
+@description('Czy montowac sekrety jako pliki w /mnt/secrets/')
+param mountSecretsAsVolume bool = false
+
+
+
 // Minimalna konfiguracja OTel Collectora:
 // - odbiera trace/metryki przez OTLP (gRPC :4317, HTTP :4318)
 // - eksportuje przez 'debug' exporter (logi konsolowe) - widoczne przez 'az containerapp logs'
@@ -151,6 +162,15 @@ module inventoryApi '../core/host/container-app.bicep' = {
         name: 'ProductsApi__BaseUrl'
         value: productsApiUrl
       }
+      // Dodaj ponizsze env vars:
+      ...(!empty(dbConnectionStringSecretUri) ? [{
+        name: 'DB_CONNECTION_STRING'
+        secretRef: 'inventory-db-connection-string'
+      }] : [])
+      ...(!empty(paymentApiKeySecretUri) ? [{
+        name: 'PAYMENT_API_KEY'
+        secretRef: 'payment-api-key'
+      }] : [])
       {
         name: 'OTEL_EXPORTER_OTLP_ENDPOINT'
         value: enableOtelSidecar ? 'http://localhost:4317' : ''
@@ -187,18 +207,48 @@ module inventoryApi '../core/host/container-app.bicep' = {
           }
         ]
       : []
-    volumes: enableOtelSidecar ? [
-      {
-        name: 'otel-data'
-        storageType: 'EmptyDir'
-      }
-    ] : []
-    containerVolumeMounts: enableOtelSidecar ? [
-      {
-        volumeName: 'otel-data'
-        mountPath: '/tmp/otel-data'
-      }
-    ] : []
+      volumes: concat(
+        enableOtelSidecar ? [
+          {
+            name: 'otel-data'
+            storageType: 'EmptyDir'
+          }
+        ] : [],
+        (mountSecretsAsVolume && (!empty(dbConnectionStringSecretUri) || !empty(paymentApiKeySecretUri))) ? [
+          {
+            name: 'app-secrets'
+            storageType: 'Secret'
+            secrets: concat(
+              !empty(dbConnectionStringSecretUri) ? [
+                {
+                  secretRef: 'inventory-db-connection-string'
+                  path: 'inventory-db-connection-string'
+                }
+              ] : [],
+              !empty(paymentApiKeySecretUri) ? [
+                {
+                  secretRef: 'payment-api-key'
+                  path: 'payment-api-key'
+                }
+              ] : []
+            )
+          }
+        ] : []
+      )
+      containerVolumeMounts: concat(
+        enableOtelSidecar ? [
+          {
+            volumeName: 'otel-data'
+            mountPath: '/tmp/otel-data'
+          }
+        ] : [],
+        mountSecretsAsVolume ? [
+          {
+            volumeName: 'app-secrets'
+            mountPath: '/mnt/secrets'
+          }
+        ] : []
+      )
     additionalContainers: enableOtelSidecar ? [
       {
         name: 'otel-collector'
@@ -225,7 +275,19 @@ module inventoryApi '../core/host/container-app.bicep' = {
         ]
       }
     ] : []
-  }
+    secrets: [
+      ...(!empty(dbConnectionStringSecretUri) ? [{
+        name: 'inventory-db-connection-string'
+        keyVaultUrl: dbConnectionStringSecretUri
+        identity: userAssignedIdentityId
+      }] : [])
+      ...(!empty(paymentApiKeySecretUri) ? [{
+        name: 'payment-api-key'
+        keyVaultUrl: paymentApiKeySecretUri
+        identity: userAssignedIdentityId
+      }] : [])
+    ]
+  }  
 }
 
 @description('The resource ID of the Inventory API container app')

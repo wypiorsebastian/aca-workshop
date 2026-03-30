@@ -5,8 +5,8 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-27
-- **Aktualny modul:** Modul 3 - Container Apps - Konfiguracja gleboka
+- **Ostatnia aktywnosc:** 2026-03-30
+- **Aktualny modul:** Modul 4 - Secrets Management
 
 ---
 
@@ -87,15 +87,15 @@
 
 ## Modul 4: Secrets Management
 
-- [ ] **Lab 04.1** - Sekrety wbudowane ACA i referencje do Key Vault
-  - Plik: lab04-1-secrets-keyvault.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 04.1** - Sekrety wbudowane ACA i referencje do Key Vault
+  - Plik: [lab04-1-secrets-keyvault.md](./lab04-1-secrets-keyvault.md)
+  - Rozpoczeto: 2026-03-30
+  - Notatki: [lab04-1-notes.md](./notes/lab04-1-notes.md)
 
-- [ ] **Lab 04.2** - Montowanie sekretow jako woluminow
-  - Plik: lab04-2-secret-volumes.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 04.2** - Montowanie sekretow jako woluminow
+  - Plik: [lab04-2-secret-volumes.md](./lab04-2-secret-volumes.md)
+  - Rozpoczeto: 2026-03-30
+  - Notatki: [lab04-2-notes.md](./notes/lab04-2-notes.md)
 
 ---
 
@@ -328,6 +328,8 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-03-30 | Lab 04.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
+| 2026-03-30 | Lab 04.1 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-27 | Lab 03.7 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-26 | Lab 03.6 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-24 | Lab 03.5 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
