@@ -2,11 +2,20 @@
   "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
   "contentVersion": "1.0.0.0",
   "parameters": {
-    "environmentName":          { "value": "samplestore" },
-    "location":                 { "value": "polandcentral" },
-    "usePlaceholderImage":      { "value": false },
-    "productsApiImageTag":      { "value": "lab03-7" },
-    "inventoryApiImageTag":     { "value": "lab04-02" },
-    "storeFrontendImageTag":    { "value": "lab03-5-green" }
+    "environmentName":                 { "value": "samplestore" },
+    "location":                        { "value": "polandcentral" },
+    "usePlaceholderImage":             { "value": false },
+    "productsApiImageTag":             { "value": "lab03-7" },
+    "inventoryApiImageTag":            { "value": "lab04-02" },
+    "storeFrontendImageTag":           { "value": "lab03-5-green" },
+    "inventoryApiConcurrentRequests":  { "value": 10 },
+    "productsApiConcurrentRequests":   { "value": 50 },
+    "storeFrontendConcurrentRequests": { "value": 200 },
+    "inventoryApiMinReplicas":         { "value": 1 },
+    "inventoryApiMaxReplicas":         { "value": 10 },
+    "productsApiMinReplicas":          { "value": 1 },
+    "productsApiMaxReplicas":          { "value": 5 },
+    "storeFrontendMinReplicas":        { "value": 1 },
+    "storeFrontendMaxReplicas":        { "value": 5 }
   }
 }

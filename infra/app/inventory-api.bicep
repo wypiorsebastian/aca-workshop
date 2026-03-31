@@ -62,6 +62,15 @@ param paymentApiKeySecretUri string = ''
 @description('Czy montowac sekrety jako pliki w /mnt/secrets/')
 param mountSecretsAsVolume bool = false
 
+@description('Liczba rownoleglych zapytan na replice - HTTP scaling target')
+param httpScaleConcurrentRequests int = 100
+
+@description('Minimalna liczba replik')
+param minReplicas int = 1
+
+@description('Maksymalna liczba replik')
+param maxReplicas int = 5
+
 
 
 // Minimalna konfiguracja OTel Collectora:
@@ -180,8 +189,9 @@ module inventoryApi '../core/host/container-app.bicep' = {
         value: 'inventory-api'
       }
     ]
-    minReplicas: 1
-    maxReplicas: 5
+    minReplicas: minReplicas
+    maxReplicas: maxReplicas
+    httpScaleConcurrentRequests: httpScaleConcurrentRequests
     terminationGracePeriodSeconds: 60
     initContainers: enableInitContainer
       ? [

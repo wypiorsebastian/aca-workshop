@@ -44,6 +44,33 @@ param storeFrontendRevisionSuffix string = ''
 @description('Optional traffic split rules for Store Frontend ingress')
 param storeFrontendTraffic array = []
 
+@description('HTTP scaling: concurrent requests target dla InventoryApi')
+param inventoryApiConcurrentRequests int = 100
+
+@description('HTTP scaling: concurrent requests target dla ProductsApi')
+param productsApiConcurrentRequests int = 100
+
+@description('HTTP scaling: concurrent requests target dla StoreFrontend')
+param storeFrontendConcurrentRequests int = 200
+
+@description('Minimalna liczba replik dla ProductsApi (1 = unikaj cold start)')
+param productsApiMinReplicas int = 1
+
+@description('Minimalna liczba replik dla InventoryApi')
+param inventoryApiMinReplicas int = 1
+
+@description('Minimalna liczba replik dla StoreFrontend (0 = scale-to-zero)')
+param storeFrontendMinReplicas int = 1
+
+@description('Maksymalna liczba replik dla ProductsApi')
+param productsApiMaxReplicas int = 5
+
+@description('Maksymalna liczba replik dla InventoryApi')
+param inventoryApiMaxReplicas int = 10
+
+@description('Maksymalna liczba replik dla StoreFrontend')
+param storeFrontendMaxReplicas int = 5
+
 // Generate a unique suffix for globally unique resource names
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 
@@ -159,6 +186,9 @@ module productsApi 'app/products-api.bicep' = {
     userAssignedIdentityId: userIdentity.outputs.id
     imageTag: productsApiImageTag
     usePlaceholderImage: usePlaceholderImage
+    minReplicas: productsApiMinReplicas
+    maxReplicas: productsApiMaxReplicas
+    httpScaleConcurrentRequests: productsApiConcurrentRequests
   }
   dependsOn: [
     registryAccess
@@ -186,6 +216,9 @@ module inventoryApi 'app/inventory-api.bicep' = {
     dbConnectionStringSecretUri: keyVaultSecrets.outputs.dbConnectionStringSecretUri
     paymentApiKeySecretUri: keyVaultSecrets.outputs.paymentApiKeySecretUri
     mountSecretsAsVolume: true
+    minReplicas: inventoryApiMinReplicas
+    maxReplicas: inventoryApiMaxReplicas
+    httpScaleConcurrentRequests: inventoryApiConcurrentRequests
   }
   dependsOn: [
     registryAccess
@@ -208,6 +241,9 @@ module storeFrontend 'app/store-frontend.bicep' = {
     revisionSuffix: storeFrontendRevisionSuffix
     traffic: storeFrontendTraffic
     usePlaceholderImage: usePlaceholderImage
+    minReplicas: storeFrontendMinReplicas
+    maxReplicas: storeFrontendMaxReplicas
+    httpScaleConcurrentRequests: storeFrontendConcurrentRequests
   }
   dependsOn: [
     registryAccess

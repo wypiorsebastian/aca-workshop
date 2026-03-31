@@ -5,8 +5,8 @@
 ## Podsumowanie
 
 - **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-30
-- **Aktualny modul:** Modul 4 - Secrets Management
+- **Ostatnia aktywnosc:** 2026-03-31
+- **Aktualny modul:** Modul 5 - Skalowanie
 
 ---
 
@@ -101,10 +101,10 @@
 
 ## Modul 5: Skalowanie
 
-- [ ] **Lab 05.1** - HTTP Scaling i tuning concurrent requests
-  - Plik: lab05-1-http-scaling.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 05.1** - HTTP Scaling i tuning concurrent requests
+  - Plik: [lab05-1-http-scaling.md](./lab05-1-http-scaling.md)
+  - Rozpoczeto: 2026-03-30
+  - Notatki: [lab05-1-notes.md](./notes/lab05-1-notes.md)
 
 - [ ] **Lab 05.2** - KEDA: Skalowanie na Azure Service Bus Queue
   - Plik: lab05-2-keda-servicebus.md
@@ -116,10 +116,10 @@
   - Ukonczono: —
   - Notatki: —
 
-- [ ] **Lab 05.4** - CPU/Memory Scaling i skalowalnosc mieszana
-  - Plik: lab05-4-cpu-memory-scaling.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 05.4** - CPU/Memory Scaling i skalowalnosc mieszana
+  - Plik: [lab05-4-cpu-memory-scaling.md](./lab05-4-cpu-memory-scaling.md)
+  - Rozpoczeto: 2026-03-31
+  - Notatki: [lab05-4-notes.md](./notes/lab05-4-notes.md)
 
 ---
 
@@ -328,6 +328,8 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-03-31 | Lab 05.4 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
+| 2026-03-30 | Lab 05.1 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-30 | Lab 04.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-30 | Lab 04.1 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-27 | Lab 03.7 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

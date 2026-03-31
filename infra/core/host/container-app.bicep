@@ -136,6 +136,9 @@ param volumes array = []
 @description('Czas w sekundach na graceful shutdown po wyslaniu SIGTERM')
 param terminationGracePeriodSeconds int = 30
 
+@description('Liczba rownoleglych zapytan na replice przed dodaniem nowej (HTTP scaling)')
+param httpScaleConcurrentRequests int = 100
+
 @description('Volume mounts dla glownego kontenera')
 param containerVolumeMounts array = []
 
@@ -304,7 +307,7 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
             name: 'http-scaling'
             http: {
               metadata: {
-                concurrentRequests: '100'
+                concurrentRequests: string(httpScaleConcurrentRequests)
               }
             }
           }

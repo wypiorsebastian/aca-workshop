@@ -22,6 +22,15 @@ param usePlaceholderImage bool = false
 @description('The image tag for Store Frontend')
 param storeFrontendImageTag string = 'latest'
 
+@description('Liczba rownoleglych zapytan na replice - HTTP scaling target')
+param httpScaleConcurrentRequests int = 100
+
+@description('Minimalna liczba replik')
+param minReplicas int = 1
+
+@description('Maksymalna liczba replik')
+param maxReplicas int = 5
+
 @allowed([
   'Single'
   'Multiple'
@@ -55,8 +64,9 @@ module storeFrontend '../core/host/container-app.bicep' = {
     targetPort: 80
     usePlaceholderImage: usePlaceholderImage
     env: []
-    minReplicas: 1
-    maxReplicas: 5
+    minReplicas: minReplicas
+    maxReplicas: maxReplicas
+    httpScaleConcurrentRequests: httpScaleConcurrentRequests
     healthProbePath: '/'
   }
 }

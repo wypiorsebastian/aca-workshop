@@ -22,6 +22,15 @@ param imageTag string = 'latest'
 @description('Use placeholder image for initial deployment')
 param usePlaceholderImage bool = false
 
+@description('Liczba rownoleglych zapytan na replice - HTTP scaling target')
+param httpScaleConcurrentRequests int = 100
+
+@description('Minimalna liczba replik')
+param minReplicas int = 1
+
+@description('Maksymalna liczba replik')
+param maxReplicas int = 5
+
 module productsApi '../core/host/container-app.bicep' = {
   name: 'products-api-app'
   params: {
@@ -58,8 +67,9 @@ module productsApi '../core/host/container-app.bicep' = {
         value: 'Production'
       }
     ]
-    minReplicas: 1
-    maxReplicas: 5
+    minReplicas: minReplicas
+    maxReplicas: maxReplicas
+    httpScaleConcurrentRequests: httpScaleConcurrentRequests
   }
 }
 
