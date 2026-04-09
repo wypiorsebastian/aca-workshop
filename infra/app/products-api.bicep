@@ -31,6 +31,18 @@ param minReplicas int = 1
 @description('Maksymalna liczba replik')
 param maxReplicas int = 5
 
+@description('Czy wlaczyc CPU-based scaling dla InventoryApi')
+param cpuScaleEnabled bool = false
+
+@description('Prog CPU (%) triggujacy skalowanie InventoryApi')
+param cpuScaleThreshold int = 70
+
+@description('Czy wlaczyc Memory-based scaling dla InventoryApi')
+param memoryScaleEnabled bool = false
+
+@description('Prog pamieci (%) triggujacy skalowanie InventoryApi')
+param memoryScaleThreshold int = 70
+
 module productsApi '../core/host/container-app.bicep' = {
   name: 'products-api-app'
   params: {
@@ -55,6 +67,10 @@ module productsApi '../core/host/container-app.bicep' = {
     readinessFailureThreshold: 3
     readinessSuccessThreshold: 1
     tags: tags
+    cpuScaleEnabled: cpuScaleEnabled
+    cpuScaleThreshold: cpuScaleThreshold
+    memoryScaleEnabled: memoryScaleEnabled
+    memoryScaleThreshold: memoryScaleThreshold
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName
     userAssignedIdentityId: userAssignedIdentityId

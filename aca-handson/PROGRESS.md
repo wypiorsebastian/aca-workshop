@@ -4,9 +4,9 @@
 
 ## Podsumowanie
 
-- **Ukonczono:** 0 / 37 labow
-- **Ostatnia aktywnosc:** 2026-03-31
-- **Aktualny modul:** Modul 5 - Skalowanie
+- **Ukonczono:** 1 / 37 labow
+- **Ostatnia aktywnosc:** 2026-04-01
+- **Aktualny modul:** Modul 6 - Networking Enterprise
 
 ---
 
@@ -125,20 +125,20 @@
 
 ## Modul 6: Networking Enterprise
 
-- [ ] **Lab 06.1** - Custom VNet Integration
-  - Plik: lab06-1-vnet.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 06.1** - Custom VNet Integration
+  - Plik: [lab06-1-vnet.md](./lab06-1-vnet.md)
+  - Rozpoczeto: 2026-03-31
+  - Notatki: [lab06-1-notes.md](./notes/lab06-1-notes.md)
 
-- [ ] **Lab 06.2** - NSG: Zabezpieczanie ruchu do srodowiska ACA
-  - Plik: lab06-2-nsg.md
-  - Ukonczono: —
-  - Notatki: —
+- [x] **Lab 06.2** - NSG: Zabezpieczanie ruchu do srodowiska ACA
+  - Plik: [lab06-2-nsg.md](./lab06-2-nsg.md)
+  - Ukonczono: 2026-04-01
+  - Notatki: [lab06-2-notes.md](./notes/lab06-2-notes.md)
 
-- [ ] **Lab 06.3** - Azure Firewall + UDR: Kontrola ruchu wychodzacego
-  - Plik: lab06-3-firewall-udr.md
-  - Ukonczono: —
-  - Notatki: —
+- [~] **Lab 06.3** - Azure Firewall + UDR: Kontrola ruchu wychodzacego
+  - Plik: [lab06-3-firewall-udr.md](./lab06-3-firewall-udr.md)
+  - Rozpoczeto: 2026-04-01
+  - Notatki: [lab06-3-notes.md](./notes/lab06-3-notes.md)
 
 - [ ] **Lab 06.4** - Private Endpoints dla zaleznosci
   - Plik: lab06-4-private-endpoints.md
@@ -328,6 +328,9 @@
 
 | Data | Lab | Akcja | Czas | Uwagi |
 |------|-----|-------|------|-------|
+| 2026-04-01 | Lab 06.3 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
+| 2026-04-01 | Lab 06.2 | Ukonczono | ~40 min | NSG z regułami ACA, asocjacja z subnetem VNet |
+| 2026-03-31 | Lab 06.1 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-31 | Lab 05.4 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-30 | Lab 05.1 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |
 | 2026-03-30 | Lab 04.2 | Rozpoczecie | — | Wygenerowano plik labu i notatki startowe |

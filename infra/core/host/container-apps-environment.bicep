@@ -14,6 +14,12 @@ param logAnalyticsCustomerId string
 @secure()
 param logAnalyticsSharedKey string
 
+@description('ID subnetu dla VNet-injected ACA. Pozostaw puste dla srodowiska bez VNet.')
+param infrastructureSubnetId string = ''
+
+@description('Czy srodowisko ma byc dostepne tylko wewnetrznie (ILB). true = brak publicznego IP.')
+param internalOnly bool = false
+
 resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2025-07-01' = {
   name: name
   location: location
@@ -26,6 +32,10 @@ resource containerAppsEnvironment 'Microsoft.App/managedEnvironments@2025-07-01'
         sharedKey: logAnalyticsSharedKey
       }
     }
+    vnetConfiguration: !empty(infrastructureSubnetId) ? {
+      infrastructureSubnetId: infrastructureSubnetId
+      internal: internalOnly
+    } : null
     workloadProfiles: [
       {
         name: 'Consumption'

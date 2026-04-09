@@ -40,6 +40,18 @@ param activeRevisionsMode string = 'Single'
 param revisionSuffix string = ''
 param traffic array = []
 
+@description('Czy wlaczyc CPU-based scaling dla InventoryApi')
+param cpuScaleEnabled bool = false
+
+@description('Prog CPU (%) triggujacy skalowanie InventoryApi')
+param cpuScaleThreshold int = 70
+
+@description('Czy wlaczyc Memory-based scaling dla InventoryApi')
+param memoryScaleEnabled bool = false
+
+@description('Prog pamieci (%) triggujacy skalowanie InventoryApi')
+param memoryScaleThreshold int = 70
+
 // Note: VITE_API_URL is a build-time variable and must be passed via docker build --build-arg
 // It cannot be configured here as an environment variable at runtime
 
@@ -57,6 +69,10 @@ module storeFrontend '../core/host/container-app.bicep' = {
     ingressExternal: true
     ingressTransport: 'http'
     allowInsecure: false
+    cpuScaleEnabled: cpuScaleEnabled
+    cpuScaleThreshold: cpuScaleThreshold
+    memoryScaleEnabled: memoryScaleEnabled
+    memoryScaleThreshold: memoryScaleThreshold
     tags: tags
     containerAppsEnvironmentName: containerAppsEnvironmentName
     containerRegistryName: containerRegistryName

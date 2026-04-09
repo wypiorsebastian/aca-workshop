@@ -145,6 +145,22 @@ param containerVolumeMounts array = []
 @description('Secrets for the container app (inline values or Key Vault references)')
 param secrets array = []
 
+@description('Czy wlaczyc CPU-based scaling (uwaga: uniemozliwia scale-to-zero)')
+param cpuScaleEnabled bool = false
+
+@description('Prog CPU (%) triggujacy skalowanie. Uzyj tylko gdy cpuScaleEnabled = true')
+@minValue(10)
+@maxValue(95)
+param cpuScaleThreshold int = 70
+
+@description('Czy wlaczyc Memory-based scaling')
+param memoryScaleEnabled bool = false
+
+@description('Prog pamieci (%) triggujacy skalowanie. Uzyj tylko gdy memoryScaleEnabled = true')
+@minValue(10)
+@maxValue(95)
+param memoryScaleThreshold int = 70
+
 // Placeholder image from Microsoft for initial deployment
 var placeholderImage = 'mcr.microsoft.com/azuredocs/containerapps-helloworld:latest'
 var actualImage = '${containerRegistry.properties.loginServer}/${imageName}'
@@ -302,16 +318,42 @@ resource containerApp 'Microsoft.App/containerApps@2024-03-01' = {
       scale: {
         minReplicas: minReplicas
         maxReplicas: maxReplicas
-        rules: [
-          {
-            name: 'http-scaling'
-            http: {
-              metadata: {
-                concurrentRequests: string(httpScaleConcurrentRequests)
+        rules: concat(
+          [
+            {
+              name: 'http-scaling'
+              http: {
+                metadata: {
+                  concurrentRequests: string(httpScaleConcurrentRequests)
+                }
               }
             }
-          }
-        ]
+          ],
+          cpuScaleEnabled ? [
+            {
+              name: 'cpu-scaling'
+              custom: {
+                type: 'cpu'
+                metadata: {
+                  type: 'Utilization'
+                  value: string(cpuScaleThreshold)
+                }
+              }
+            }
+          ] : [],
+          memoryScaleEnabled ? [
+            {
+              name: 'memory-scaling'
+              custom: {
+                type: 'memory'
+                metadata: {
+                  type: 'Utilization'
+                  value: string(memoryScaleThreshold)
+                }
+              }
+            }
+          ] : []
+        )
       }
     }
   }

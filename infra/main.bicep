@@ -71,6 +71,30 @@ param inventoryApiMaxReplicas int = 10
 @description('Maksymalna liczba replik dla StoreFrontend')
 param storeFrontendMaxReplicas int = 5
 
+// --- Parametry CPU/Memory scaling ---
+
+@description('Czy wlaczyc CPU scaling dla InventoryApi (uwaga: uniemozliwia scale-to-zero)')
+param inventoryApiCpuScaleEnabled bool = false
+
+@description('Prog CPU triggujacy skalowanie InventoryApi (%)')
+param inventoryApiCpuScaleThreshold int = 70
+
+@description('Czy wlaczyc Memory scaling dla InventoryApi')
+param inventoryApiMemoryScaleEnabled bool = false
+
+@description('Prog pamieci triggujacy skalowanie InventoryApi (%)')
+param inventoryApiMemoryScaleThreshold int = 70
+
+@description('Czy wdrozyc ACA w custom VNet (VNet-injected)')
+param vnetEnabled bool = false
+
+@description('Czy srodowisko ACA ma byc wewnetrzne (ILB, brak publicznego IP). Wymaga vnetEnabled = true.')
+param internalOnly bool = false
+
+@description('Czy wdrozyc Azure Firewall z hub-and-spoke (wymaga vnetEnabled = true)')
+param firewallEnabled bool = false
+
+var vnetName = 'vnet-${environmentName}'
 // Generate a unique suffix for globally unique resource names
 var resourceToken = toLower(uniqueString(subscription().id, environmentName, location))
 
@@ -84,10 +108,34 @@ var productsApiName = 'ca-products-${resourceToken}'
 var inventoryApiName = 'ca-inventory-${resourceToken}'
 var storeFrontendName = 'ca-frontend-${resourceToken}'
 var keyVaultName = 'kv-${resourceToken}'
+var hubVnetName = 'vnet-hub-${environmentName}'
+var firewallName = 'fw-${environmentName}'
+var routeTableName = 'rt-${environmentName}-aca'
 
+
+module nsg 'core/network/nsg.bicep' = {
+  name: 'nsg'
+  scope: rg
+  params: {
+    name: 'nsg-${environmentName}-aca'
+    location: location
+    tags: tags
+  }
+}
 // Tags applied to all resources
 var tags = {
   'azd-env-name': environmentName
+}
+
+module vnet 'core/network/vnet.bicep' = if (vnetEnabled) {
+  name: 'vnet'
+  scope: rg
+  params: {
+    name: vnetName
+    location: location
+    tags: tags
+    nsgId: nsg.outputs.nsgId
+  }
 }
 
 // Create resource group
@@ -170,6 +218,8 @@ module containerAppsEnvironment 'core/host/container-apps-environment.bicep' = {
     tags: tags
     logAnalyticsCustomerId: logAnalytics.outputs.customerId
     logAnalyticsSharedKey: logAnalytics.outputs.sharedKey
+    infrastructureSubnetId: vnetEnabled ? vnet.outputs.acaSubnetId : ''
+    internalOnly: internalOnly
   }
 }
 
@@ -219,6 +269,10 @@ module inventoryApi 'app/inventory-api.bicep' = {
     minReplicas: inventoryApiMinReplicas
     maxReplicas: inventoryApiMaxReplicas
     httpScaleConcurrentRequests: inventoryApiConcurrentRequests
+    cpuScaleEnabled: inventoryApiCpuScaleEnabled
+    cpuScaleThreshold: inventoryApiCpuScaleThreshold
+    memoryScaleEnabled: inventoryApiMemoryScaleEnabled
+    memoryScaleThreshold: inventoryApiMemoryScaleThreshold
   }
   dependsOn: [
     registryAccess
@@ -268,6 +322,69 @@ module acaRouteConfig 'core/host/aca-route-config.bicep' = {
   ]
 }
 
+module hubVnet 'core/network/hub-vnet.bicep' = if (vnetEnabled && firewallEnabled) {
+  name: 'hub-vnet'
+  scope: rg
+  params: {
+    name: hubVnetName
+    location: location
+    tags: tags
+  }
+}
+
+// Azure Firewall w hub VNet
+module firewall 'core/network/firewall.bicep' = if (vnetEnabled && firewallEnabled) {
+  name: 'firewall'
+  scope: rg
+  params: {
+    name: firewallName
+    location: location
+    tags: tags
+    firewallSubnetId: hubVnet.outputs.firewallSubnetId
+    publicIpName: 'pip-fw-${environmentName}'
+  }
+}
+
+// Route Table: 0.0.0.0/0 → Firewall private IP
+module routeTable 'core/network/route-table.bicep' = if (vnetEnabled && firewallEnabled) {
+  name: 'route-table'
+  scope: rg
+  params: {
+    name: routeTableName
+    location: location
+    tags: tags
+    firewallPrivateIp: firewall.outputs.firewallPrivateIp
+  }
+}
+
+// VNet Peering: Spoke → Hub
+module spokePeeringToHub 'core/network/vnet-peering.bicep' = if (vnetEnabled && firewallEnabled) {
+  name: 'spoke-to-hub-peering'
+  scope: rg
+  params: {
+    localVnetName: vnetName
+    remoteVnetId: hubVnet.outputs.hubVnetId
+    peeringName: 'spoke-to-hub'
+    allowForwardedTraffic: true
+    useRemoteGateways: false
+  }
+  dependsOn: [vnet]
+}
+
+// VNet Peering: Hub → Spoke
+module hubPeeringToSpoke 'core/network/vnet-peering.bicep' = if (vnetEnabled && firewallEnabled) {
+  name: 'hub-to-spoke-peering'
+  scope: rg
+  params: {
+    localVnetName: hubVnetName
+    remoteVnetId: vnet.outputs.vnetId
+    peeringName: 'hub-to-spoke'
+    allowForwardedTraffic: true
+    useRemoteGateways: false
+    allowGatewayTransit: false
+  }
+}
+
 
 // Outputs for deployment scripts and azd
 output AZURE_CONTAINER_REGISTRY_ENDPOINT string = containerRegistry.outputs.loginServer
@@ -276,3 +393,5 @@ output STORE_FRONTEND_URL string = storeFrontend.outputs.externalUrl
 output INVENTORY_API_URL string = inventoryApi.outputs.externalUrl
 output PRODUCTS_API_INTERNAL_URL string = productsApi.outputs.internalUrl
 output AZURE_RESOURCE_GROUP string = rg.name
+output AZURE_VNET_NAME string = vnetEnabled ? vnet.outputs.vnetName : ''
+output AZURE_FIREWALL_PUBLIC_IP string = (vnetEnabled && firewallEnabled) ? firewall.outputs.firewallPublicIp : ''

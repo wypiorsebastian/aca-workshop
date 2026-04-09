@@ -71,7 +71,17 @@ param minReplicas int = 1
 @description('Maksymalna liczba replik')
 param maxReplicas int = 5
 
+@description('Czy wlaczyc CPU-based scaling dla InventoryApi')
+param cpuScaleEnabled bool = false
 
+@description('Prog CPU (%) triggujacy skalowanie InventoryApi')
+param cpuScaleThreshold int = 70
+
+@description('Czy wlaczyc Memory-based scaling dla InventoryApi')
+param memoryScaleEnabled bool = false
+
+@description('Prog pamieci (%) triggujacy skalowanie InventoryApi')
+param memoryScaleThreshold int = 70
 
 // Minimalna konfiguracja OTel Collectora:
 // - odbiera trace/metryki przez OTLP (gRPC :4317, HTTP :4318)
@@ -127,6 +137,10 @@ module inventoryApi '../core/host/container-app.bicep' = {
     readinessPeriodSeconds: 15
     readinessFailureThreshold: 3
     readinessSuccessThreshold: 1
+    cpuScaleEnabled: cpuScaleEnabled
+    cpuScaleThreshold: cpuScaleThreshold
+    memoryScaleEnabled: memoryScaleEnabled
+    memoryScaleThreshold: memoryScaleThreshold
     // corsAllowedOrigins: [
     //   'https://store.contoso.com'
     // ]
